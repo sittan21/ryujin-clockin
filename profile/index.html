@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ข้อมูลพนักงาน — Ryujin</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0 auto; font-family:-apple-system,"Segoe UI","Sarabun",sans-serif; background:#f2f3f5;
+    color:#1a1a1a; padding:16px 16px 40px; max-width:480px; }
+  h1 { font-size:20px; text-align:center; margin:8px 0 4px; }
+  #who { text-align:center; font-size:15px; color:#555; margin-bottom:6px; min-height:20px; }
+  #who b { color:#16a34a; }
+  .lang { display:flex; gap:8px; margin:8px 0 4px; }
+  .lang button { flex:1; padding:10px; border:2px solid #ddd; border-radius:10px; background:#fff;
+    font-size:15px; font-weight:700; font-family:inherit; color:#555; cursor:pointer; }
+  .lang button.sel { border-color:#16a34a; background:#eafaef; color:#16a34a; }
+  .note { font-size:13px; color:#666; background:#eef6ee; border:1px solid #cfe6cf; padding:10px 12px;
+    border-radius:10px; margin:8px 0 4px; line-height:1.5; }
+  fieldset { border:none; background:#fff; border-radius:14px; padding:6px 14px 14px; margin:14px 0; }
+  legend { font-size:15px; font-weight:800; color:#16a34a; padding:0 6px; }
+  label { display:block; font-size:14px; font-weight:700; margin:14px 0 5px; }
+  input, select, textarea { width:100%; padding:12px; border:1px solid #ccc; border-radius:10px;
+    font-size:16px; font-family:inherit; background:#fff; }
+  textarea { min-height:78px; resize:vertical; }
+  .hint { font-size:12px; color:#888; margin-top:4px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .banks { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .banks button { padding:12px 8px; border:2px solid #ddd; border-radius:12px; background:#fff;
+    font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; color:#444; }
+  .banks button.sel { border-color:#16a34a; background:#eafaef; color:#16a34a; }
+  #submit { width:100%; border:none; border-radius:14px; padding:16px; font-size:17px; font-weight:700;
+    background:#16a34a; color:#fff; margin-top:10px; cursor:pointer; font-family:inherit; }
+  #submit:disabled { opacity:.45; }
+  #status { margin-top:14px; text-align:center; font-size:15px; min-height:24px; font-weight:600; }
+  .ok{color:#16a34a;} .bad{color:#c0392b;} .wait{color:#e67e22;}
+  .hide { display:none; }
+  label.chk { display:flex; align-items:center; gap:10px; margin:14px 0 4px; padding:12px; background:#eafaef;
+    border:2px solid #cfe6cf; border-radius:10px; font-weight:700; }
+  label.chk input { width:22px; height:22px; flex:none; padding:0; accent-color:#16a34a; }
+  input[type=file] { padding:10px; font-size:14px; }
+  .got { font-size:13px; color:#16a34a; font-weight:700; margin-top:4px; }
+</style>
+</head>
+<body>
+  <h1 id="t_title">📝 ข้อมูลพนักงาน</h1>
+  <div id="who">…</div>
+  <div class="lang">
+    <button id="lang_th" class="sel">ไทย</button>
+    <button id="lang_my">မြန်မာ</button>
+  </div>
+  <div class="note" id="t_note"></div>
+
+  <fieldset>
+    <legend id="t_g1"></legend>
+    <label id="l_title"></label>
+    <input id="title" placeholder="Mr. / Ms. / นาย / นาง / นางสาว">
+    <label id="l_nameTh"></label>
+    <input id="nameTh" autocomplete="off">
+    <label id="l_nameEn"></label>
+    <input id="nameEn" autocomplete="off" placeholder="Somchai Jaidee">
+    <div class="hint" id="h_nameEn"></div>
+    <label id="l_nickname"></label>
+    <input id="nickname" autocomplete="off">
+    <div class="two">
+      <div><label id="l_birth"></label><input type="date" id="birth"></div>
+      <div><label id="l_gender"></label>
+        <select id="gender"><option value=""></option><option value="ชาย">ชาย · ကျား</option><option value="หญิง">หญิง · မ</option></select>
+      </div>
+    </div>
+    <label id="l_nationality"></label>
+    <select id="natSel">
+      <option value="ไทย">ไทย</option>
+      <option value="မြန်မာ">မြန်မာ (Myanmar)</option>
+      <option value="__other">อื่นๆ / Other</option>
+    </select>
+    <input id="natOther" class="hide" placeholder="Nationality" style="margin-top:8px">
+  </fieldset>
+
+  <fieldset>
+    <legend id="t_g2"></legend>
+    <div id="boxThai">
+      <label id="l_idCard"></label>
+      <input id="idCard" type="tel" inputmode="numeric" maxlength="13" autocomplete="off">
+      <div class="hint" id="h_idCard"></div>
+    </div>
+    <div id="boxForeign" class="hide">
+      <label id="l_passport"></label><input id="passport" autocomplete="off">
+      <label id="l_passportExp"></label><input type="date" id="passportExp">
+      <label id="l_wpNo"></label><input id="wpNo" autocomplete="off">
+      <label id="l_wpExp"></label><input type="date" id="wpExp">
+      <label id="l_pink"></label><input id="pink" autocomplete="off">
+    </div>
+    <label id="l_idCopy"></label>
+    <input id="idCopy" type="file" accept="image/*,application/pdf">
+    <div class="hint" id="h_idCopy"></div>
+    <label id="l_edu"></label>
+    <input id="edu" type="file" accept="image/*,application/pdf">
+    <div class="hint" id="h_edu"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend id="t_g3"></legend>
+    <label id="l_phone"></label><input id="phone" type="tel" inputmode="tel" autocomplete="off">
+    <label id="l_lineId"></label><input id="lineId" autocomplete="off">
+    <label id="l_email"></label><input id="email" type="email" autocomplete="off">
+    <div id="boxReg">
+      <label id="l_regAddress"></label><textarea id="regAddress"></textarea>
+      <div class="hint" id="h_regAddress"></div>
+      <div id="boxHouseReg">
+        <label id="l_houseReg"></label>
+        <input id="houseReg" type="file" accept="image/*,application/pdf">
+        <div class="hint" id="h_houseReg"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="sameAddr"><span id="l_sameAddr"></span></label>
+    </div>
+    <div id="boxCur">
+      <label id="l_address"></label><textarea id="address"></textarea>
+      <div class="hint" id="h_address"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend id="t_g4"></legend>
+    <label id="l_emName"></label><input id="emName" autocomplete="off">
+    <div class="two">
+      <div><label id="l_emRel"></label><input id="emRel" autocomplete="off"></div>
+      <div><label id="l_emPhone"></label><input id="emPhone" type="tel" inputmode="tel" autocomplete="off"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend id="t_g5"></legend>
+    <div class="note" id="t_bankNote" style="margin-top:12px"></div>
+    <label id="l_bank"></label>
+    <div class="banks" id="banks">
+      <button data-b="กสิกรไทย">🟢 กสิกรไทย</button>
+      <button data-b="ไทยพาณิชย์">🟣 ไทยพาณิชย์</button>
+      <button data-b="กรุงไทย">🔵 กรุงไทย</button>
+      <button data-b="กรุงเทพ">🔷 กรุงเทพ</button>
+      <button data-b="กรุงศรีอยุธยา">🟡 กรุงศรี</button>
+      <button data-b="ออมสิน">🌸 ออมสิน</button>
+      <button data-b="ทหารไทยธนชาต">🔶 ttb</button>
+      <button data-b="อื่นๆ">➕ อื่นๆ</button>
+    </div>
+    <label id="l_account"></label>
+    <input id="account" type="tel" inputmode="numeric" autocomplete="off">
+    <div class="hint" id="h_account"></div>
+    <label id="l_bankBook"></label>
+    <input id="bankBook" type="file" accept="image/*,application/pdf">
+    <div class="hint" id="h_bankBook"></div>
+  </fieldset>
+
+  <button id="submit" disabled></button>
+  <div id="status"></div>
+
+<script>
+/* ===== ตั้งค่า =====
+   LIFF_ID    : สร้าง LIFF ใหม่ "ข้อมูลพนักงาน" endpoint = .../ryujin-clockin/profile/ แล้ววางที่นี่
+   WEBHOOK_URL: n8n /webhook/profile-api (action=load | save) */
+const CONFIG = { LIFF_ID: "", WEBHOOK_URL: "https://sittan.app.n8n.cloud/webhook/profile-api" };
+
+const $ = id => document.getElementById(id);
+const state = { userId:"", token:"", bank:"", lang:"th", loaded:false, has:{idCopy:0,houseReg:0,edu:0,bankBook:0} };
+function isThai(){ return $("natSel").value === "ไทย"; }
+
+/* ข้อความสองภาษา — ภาษาพม่าใช้คำจากฟอร์มพม่าเดิม + ร่างเพิ่มเติม (ให้คนพม่าตรวจ) */
+const T = {
+  th: {
+    title:"📝 ข้อมูลพนักงาน",
+    note:"กรอกให้ครบและตรงกับเอกสารจริง · ข้อมูลที่มีอยู่แล้วจะขึ้นให้ แก้ได้ · เว้นว่างช่องที่ไม่มี",
+    g1:"1. ข้อมูลส่วนตัว", g2:"2. เอกสารประจำตัว", g3:"3. ติดต่อและที่อยู่", g4:"4. ผู้ติดต่อฉุกเฉิน", g5:"5. บัญชีรับเงินเดือน", g6:"6. เอกสารแนบ",
+    regAddress:"ที่อยู่ตามทะเบียนบ้าน", sameAddr:"ที่อยู่ปัจจุบันตรงกับที่อยู่ตามทะเบียนบ้าน",
+    hRegAddress:"ตามสำเนาทะเบียนบ้าน", hAddressCur:"ถ้าไม่ตรง กรอกที่อยู่ที่พักอาศัยอยู่จริงตอนนี้",
+    idCopy:"สำเนาบัตรประชาชน", idCopyF:"สำเนาพาสปอร์ต", houseReg:"สำเนาทะเบียนบ้าน", edu:"วุฒิการศึกษา (ถ้ามี)", bankBook:"สำเนาหน้าสมุดบัญชีธนาคาร",
+    hFile:"ถ่ายรูปหรือเลือกไฟล์ (รูปภาพ/PDF) · เลือกใหม่จะเพิ่มเป็นไฟล์ใหม่", haveFile:"✅ มีไฟล์ในระบบแล้ว", needFile:"ต้องแนบ",
+    fileNote:"แนบรูปให้ชัด เห็นข้อความครบ · ข้อมูลนี้บริษัทเก็บเป็นความลับ ใช้เฉพาะงานบุคคลและเงินเดือน",
+    fileBig:"ไฟล์ใหญ่เกินไป (PDF ไม่เกิน 2MB) ลองถ่ายรูปแทน",
+    title_:"คำนำหน้า", nameTh:"ชื่อ-นามสกุล (ไทย)", nameEn:"ชื่อ-นามสกุล (อังกฤษ ตามพาสปอร์ต/บัตร)", nickname:"ชื่อเล่น (เรียกที่ร้าน)",
+    birth:"วันเกิด", gender:"เพศ", nationality:"สัญชาติ",
+    idCard:"เลขบัตรประชาชน (13 หลัก)", passport:"เลขพาสปอร์ต", passportExp:"วันหมดอายุพาสปอร์ต",
+    wpNo:"เลขใบอนุญาตทำงาน (Work Permit)", wpExp:"วันหมดอายุ Work Permit", pink:"เลขบัตรชมพู (ถ้ามี)",
+    phone:"เบอร์โทร", lineId:"Line ID", email:"อีเมล (ถ้ามี)", address:"ที่อยู่ปัจจุบัน",
+    emName:"ชื่อผู้ติดต่อฉุกเฉิน", emRel:"ความสัมพันธ์", emPhone:"เบอร์ผู้ติดต่อฉุกเฉิน",
+    bank:"ธนาคาร", account:"เลขบัญชี",
+    hNameEn:"ตามหน้าสมุดบัญชี/พาสปอร์ต (ใช้เป็นชื่อบัญชีรับเงิน)", hIdCard:"พิมพ์เฉพาะตัวเลข", hAddress:"บ้านเลขที่ หมู่ ซอย ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์", hAccount:"พิมพ์เฉพาะตัวเลข (กสิกร = 10 หลัก)",
+    bankNote:"บริษัทจะโอนเงินเดือนเข้าบัญชีนี้ — กรอกให้ถูกต้อง · แนะนำ กสิกรไทย",
+    submit:"บันทึกข้อมูล", saving:"⏳ กำลังบันทึก…", okMsg:"✅ บันทึกข้อมูลแล้ว ขอบคุณครับ",
+    notFound:"⚠️ ไม่พบข้อมูลพนักงาน — แจ้งผู้จัดการ (ยังไม่ลงทะเบียน LINE)", fail:"❌ บันทึกไม่สำเร็จ ลองใหม่", who:"พนักงาน"
+  },
+  my: {
+    title:"📝 ဝန်ထမ်းအချက်အလက်",
+    note:"စာရွက်စာတမ်းအတိုင်း မှန်ကန်စွာ ဖြည့်ပါ · ရှိပြီးသားအချက်အလက် ပေါ်လာမည် ပြင်နိုင်သည် · မရှိလျှင် ချန်ထားပါ",
+    g1:"၁။ ကိုယ်ရေးအချက်အလက်", g2:"၂။ အထောက်အထားစာရွက်စာတမ်း", g3:"၃။ ဆက်သွယ်ရန်နှင့် လိပ်စာ", g4:"၄။ အရေးပေါ်ဆက်သွယ်ရန်", g5:"၅။ လစာလက်ခံမည့် ဘဏ်အကောင့်", g6:"၆။ တွဲပါစာရွက်စာတမ်းများ",
+    regAddress:"အိမ်ထောင်စုစာရင်း (ထိုင်း Tabien Baan) အလိုက် လိပ်စာ", sameAddr:"လက်ရှိနေရပ်လိပ်စာသည် အိမ်ထောင်စုစာရင်းလိပ်စာနှင့် တူသည်",
+    hRegAddress:"အိမ်ထောင်စုစာရင်းမိတ္တူအတိုင်း", hAddressCur:"မတူလျှင် လက်ရှိ နေထိုင်သည့်လိပ်စာကို ဖြည့်ပါ",
+    idCopy:"ပြည်သူ့မှတ်ပုံတင်မိတ္တူ", idCopyF:"ပတ်စပို့မိတ္တူ", houseReg:"အိမ်ထောင်စုစာရင်းမိတ္တူ", edu:"ပညာအရည်အချင်းလက်မှတ် (ရှိလျှင်)", bankBook:"ဘဏ်စာအုပ်ပထမစာမျက်နှာ မိတ္တူ",
+    hFile:"ဓာတ်ပုံရိုက်ပါ သို့မဟုတ် ဖိုင်ရွေးပါ (ပုံ/PDF) · အသစ်ရွေးလျှင် ဖိုင်အသစ်အဖြစ် ထပ်တိုးမည်", haveFile:"✅ ဖိုင်ရှိပြီးသား", needFile:"ထည့်ရန်လိုသည်",
+    fileNote:"စာသားများ ပြတ်သားစွာမြင်ရအောင် ရိုက်ပါ · ဤအချက်အလက်ကို ကုမ္ပဏီက လျှို့ဝှက်ထားမည်",
+    fileBig:"ဖိုင်ကြီးလွန်းသည် (PDF 2MB အောက်) ဓာတ်ပုံရိုက်ပါ",
+    title_:"Mr. / Ms. (ဦး/ဒေါ်/ကို/မ)", nameTh:"အမည် (ထိုင်း)", nameEn:"အမည် (ပတ်စပို့အတိုင်း အင်္ဂလိပ်လို)", nickname:"နာမည်ပြောင် (ဆိုင်တွင်ခေါ်သည့်အမည်)",
+    birth:"မွေးသက္ကရာဇ်", gender:"လိင်", nationality:"နိုင်ငံသား",
+    idCard:"မှတ်ပုံတင်နံပါတ် (၁၃ လုံး)", passport:"ပတ်စပို့နံပါတ်", passportExp:"ပတ်စပို့ သက်တမ်းကုန်ရက်",
+    wpNo:"အလုပ်လုပ်ခွင့်လိုင်စင်နံပါတ် (Work Permit)", wpExp:"အလုပ်လုပ်ခွင့် သက်တမ်းကုန်ရက်", pink:"ပန်းရောင်ကတ်နံပါတ် (ရှိလျှင်)",
+    phone:"ဖုန်းနံပါတ်", lineId:"Line ID", email:"အီးမေးလ် (ရှိလျှင်)", address:"ထိုင်းနိုင်ငံရှိ လက်ရှိနေရပ်လိပ်စာ",
+    emName:"အရေးပေါ်ဆက်သွယ်ရန် အမည်", emRel:"တော်စပ်ပုံ", emPhone:"အရေးပေါ် ဖုန်းနံပါတ်",
+    bank:"ဘဏ်အမည်", account:"ဘဏ်အကောင့်နံပါတ်",
+    hNameEn:"ဘဏ်စာအုပ်/ပတ်စပို့အတိုင်း (လစာအကောင့်အမည်အဖြစ် သုံးမည်)", hIdCard:"ကိန်းဂဏန်းသာ ရိုက်ပါ", hAddress:"အိမ်အမှတ် လမ်း ရပ်ကွက်/ရွာ မြို့နယ် ခရိုင်/ပြည်နယ် စာပို့သင်္ကေတ", hAccount:"ကိန်းဂဏန်းသာ ရိုက်ပါ",
+    bankNote:"ကုမ္ပဏီက လစာကို ဤအကောင့်သို့ လွှဲပေးမည် — မှန်ကန်စွာ ဖြည့်ပါ",
+    submit:"သိမ်းဆည်းမည်", saving:"⏳ သိမ်းဆည်းနေသည်…", okMsg:"✅ သိမ်းဆည်းပြီးပါပြီ ကျေးဇူးတင်ပါတယ်",
+    notFound:"⚠️ ဝန်ထမ်းအချက်အလက် မတွေ့ပါ — မန်နေဂျာကို အကြောင်းကြားပါ", fail:"❌ သိမ်းဆည်း၍မရပါ ထပ်ကြိုးစားပါ", who:"ဝန်ထမ်း"
+  }
+};
+
+const LABEL_IDS = ["nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","emName","emRel","emPhone","bank","account"];
+function applyLang(){
+  const t = T[state.lang];
+  document.documentElement.lang = state.lang === "my" ? "my" : "th";
+  $("t_title").textContent = t.title; $("t_note").textContent = t.note;
+  ["g1","g2","g3","g4","g5"].forEach(k => $("t_"+k).textContent = t[k]);
+  $("h_regAddress").textContent = t.hRegAddress;
+  $("l_idCopy").textContent = (isThai() ? t.idCopy : t.idCopyF) + (state.has.idCopy ? "" : " *");
+  $("l_houseReg").textContent = t.houseReg + (state.has.houseReg ? "" : " *");
+  $("l_bankBook").textContent = t.bankBook + (state.has.bankBook ? "" : " *");
+  ["idCopy","houseReg","edu","bankBook"].forEach(k => {
+    $("h_"+k).innerHTML = t.hFile + (state.has[k] ? '<div class="got">'+t.haveFile+' ('+state.has[k]+')</div>' : "");
+  });
+  $("l_title").textContent = t.title_;
+  LABEL_IDS.forEach(k => $("l_"+k).textContent = t[k]);
+  $("h_nameEn").textContent = t.hNameEn; $("h_idCard").textContent = t.hIdCard;
+  $("h_address").textContent = (isThai() && !$("sameAddr").checked) ? t.hAddressCur + " · " + t.hAddress : t.hAddress;
+  $("h_account").textContent = t.hAccount;
+  $("t_bankNote").textContent = t.bankNote; $("submit").textContent = t.submit;
+  $("lang_th").classList.toggle("sel", state.lang==="th"); $("lang_my").classList.toggle("sel", state.lang==="my");
+}
+$("lang_th").onclick = () => { state.lang="th"; applyLang(); };
+$("lang_my").onclick = () => { state.lang="my"; applyLang(); };
+
+/* สัญชาติ → โชว์ช่องเอกสารไทย/ต่างด้าว */
+function natValue(){ return $("natSel").value === "__other" ? $("natOther").value.trim() : $("natSel").value; }
+function syncNat(){
+  const other = $("natSel").value === "__other";
+  $("natOther").classList.toggle("hide", !other);
+  const thai = $("natSel").value === "ไทย";
+  $("boxThai").classList.toggle("hide", !thai);
+  $("boxForeign").classList.toggle("hide", thai);
+  /* ทะเบียนบ้าน = เฉพาะคนไทย */
+  $("boxReg").classList.toggle("hide", !thai);
+  $("boxHouseReg").classList.toggle("hide", !thai);
+  const same = thai && $("sameAddr").checked;
+  $("boxCur").classList.toggle("hide", same);
+  applyLang();
+  refresh();
+}
+$("natSel").onchange = syncNat; $("natOther").oninput = refresh;
+$("sameAddr").onchange = syncNat;
+
+/* ธนาคาร */
+document.querySelectorAll("#banks button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#banks button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); state.bank = b.dataset.b; refresh();
+});
+function setBank(v){
+  state.bank = v || "";
+  document.querySelectorAll("#banks button").forEach(x => x.classList.toggle("sel", x.dataset.b === state.bank));
+}
+["idCard","account"].forEach(id => $(id).addEventListener("input", () => { $(id).value = $(id).value.replace(/[^0-9]/g,""); refresh(); }));
+document.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", refresh));
+
+function hasFile(k){ return state.has[k] > 0 || ($(k).files && $(k).files.length > 0); }
+function refresh(){
+  const thai = isThai(), same = thai && $("sameAddr").checked;
+  const addrOk = thai
+    ? $("regAddress").value.trim() && (same || $("address").value.trim())
+    : $("address").value.trim();
+  const ok = state.loaded && $("nameEn").value.trim() && $("phone").value.trim() && state.bank && $("account").value.length >= 6
+    && addrOk && hasFile("idCopy") && hasFile("bankBook") && (!thai || hasFile("houseReg"));
+  $("submit").disabled = !ok;
+}
+
+/* ย่อรูป (≤1600px JPEG) → base64 ; PDF ส่งตรงถ้า ≤2MB */
+function readB64(file){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(file); });
+}
+async function prepFile(file){
+  if(file.type === "application/pdf"){
+    if(file.size > 2*1024*1024) throw new Error("big");
+    return { filename: file.name || "file.pdf", contentType: "application/pdf", file: await readB64(file) };
+  }
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  const max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  const b64 = c.toDataURL("image/jpeg", 0.75).split(",")[1];
+  const base = (file.name || "photo").replace(/\.[^.]+$/, "");
+  return { filename: base + ".jpg", contentType: "image/jpeg", file: b64 };
+}
+["idCopy","houseReg","edu","bankBook"].forEach(k => $(k).addEventListener("change", refresh));
+
+/* ฟิลด์ที่ฟอร์มนี้อ่าน/เขียน (key เดียวกับ workflow) */
+const KEYS = ["title","nameTh","nameEn","nickname","birth","gender","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","emName","emRel","emPhone","account"];
+
+async function callApi(payload){
+  const res = await fetch(CONFIG.WEBHOOK_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  return res.json().catch(()=>({}));
+}
+
+async function initWho(){
+  const qs = new URLSearchParams(location.search);
+  if(!CONFIG.LIFF_ID){
+    state.userId = qs.get("uid") || "TEST";
+    $("who").innerHTML = "🧪 โหมดทดสอบ (ยังไม่ตั้ง LIFF)";
+    return;
+  }
+  try{
+    await liff.init({ liffId: CONFIG.LIFF_ID });
+    if(!liff.isLoggedIn()){ liff.login(); return; }
+    const p = await liff.getProfile();
+    state.userId = p.userId;
+    state.token = liff.getAccessToken();
+    $("who").innerHTML = T[state.lang].who + ": <b>" + p.displayName + "</b>";
+  }catch(e){ state.userId = "TEST"; $("who").innerHTML = "🧪 โหมดทดสอบ (นอก LINE)"; }
+}
+
+async function loadExisting(){
+  try{
+    const data = await callApi({ action:"load", accessToken: state.token || "" });
+    if(data && data.ok === false){ $("status").innerHTML = '<span class="bad">'+T[state.lang].notFound+'</span>'; return; }
+    const d = (data && data.data) || {};
+    KEYS.forEach(k => { if(d[k] !== undefined && d[k] !== null) $(k).value = d[k]; });
+    if(d.code){ $("who").innerHTML += " · <b>" + d.code + "</b>"; }
+    const nat = (d.nationality || "").trim();
+    if(nat === "" || nat === "ไทย"){ $("natSel").value = "ไทย"; }
+    else if(nat === "မြန်မာ" || /myanmar|burm|พม่า|เมียนมา/i.test(nat)){ $("natSel").value = "မြန်မာ"; }
+    else { $("natSel").value = "__other"; $("natOther").value = nat; }
+    setBank(d.bank);
+    $("sameAddr").checked = !!d.sameAddr;
+    state.has = Object.assign({idCopy:0,houseReg:0,edu:0,bankBook:0}, d.has || {});
+    state.loaded = true; syncNat(); refresh();
+  }catch(e){ $("status").innerHTML = '<span class="bad">'+T[state.lang].fail+'</span>'; }
+}
+
+$("submit").onclick = async () => {
+  const t = T[state.lang];
+  $("submit").disabled = true;
+  $("status").innerHTML = '<span class="wait">'+t.saving+'</span>';
+  const data = { bank: state.bank, nationality: natValue() };
+  KEYS.forEach(k => data[k] = $(k).value);
+  /* ซ่อนช่องเอกสารที่ไม่เกี่ยวกับสัญชาติ — ไม่ส่งทับ */
+  if($("natSel").value === "ไทย"){ ["passport","passportExp","wpNo","wpExp","pink"].forEach(k => delete data[k]); }
+  else { delete data.idCard; delete data.regAddress; }
+  if(isThai()){
+    data.sameAddr = $("sameAddr").checked;
+    if(data.sameAddr) delete data.address;   /* server คัดลอกจากทะเบียนบ้านให้ */
+  } else { delete data.sameAddr; }
+  try{
+    const files = {};
+    for(const k of ["idCopy","houseReg","edu","bankBook"]){
+      const f = $(k).files && $(k).files[0];
+      if(f && (k !== "houseReg" || isThai())) files[k] = await prepFile(f);
+    }
+    const r = await callApi({ action:"save", accessToken: state.token || "", data, files });
+    if(r && r.ok === false){ $("status").innerHTML = '<span class="bad">'+t.notFound+'</span>'; $("submit").disabled = false; return; }
+    $("status").innerHTML = '<span class="ok">'+t.okMsg+'</span>';
+    if(CONFIG.LIFF_ID && window.liff && liff.isInClient && liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1800);
+  }catch(e){ $("status").innerHTML = '<span class="bad">'+(e && e.message === "big" ? t.fileBig : t.fail)+'</span>'; refresh(); }
+};
+
+applyLang();
+initWho().then(loadExisting);
+</script>
+</body>
+</html>
