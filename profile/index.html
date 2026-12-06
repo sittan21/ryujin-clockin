@@ -366,7 +366,7 @@ $("submit").onclick = async () => {
     }
     const r = await callApi({ action:"save", accessToken: state.token || "", data, files });
     if(r && r.ok === false){ $("status").innerHTML = '<span class="bad">'+t.notFound+'</span>'; $("submit").disabled = false; return; }
-    $("status").innerHTML = '<span class="ok">'+t.okMsg+'</span>' + ((r && r.isNew) ? '<div style="font-weight:400;font-size:13px;color:#555;margin-top:6px">บริษัทจะกำหนดรหัสพนักงานและแจ้งให้ทราบ<br>ကုမ္ပဏီမှ ဝန်ထမ်းကုဒ် ပေးပြီး အကြောင်းကြားပါမည်</div>' : '');
+    $("status").innerHTML = '<span class="ok">'+t.okMsg+'</span>' + ((r && r.isNew) ? '<div style="font-weight:400;font-size:13px;color:#555;margin-top:6px">รหัสพนักงานของคุณ / သင့်ဝန်ထမ်းကုဒ်: <b style="font-size:16px;color:#16a34a">' + (r.code || '') + '</b><br>บริษัทจะกำหนดสาขาและแจ้งให้ทราบ<br>ကုမ္ပဏီမှ ဌာနခွဲ သတ်မှတ်ပြီး အကြောင်းကြားပါမည်</div>' : '');
     if(CONFIG.LIFF_ID && window.liff && liff.isInClient && liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1800);
   }catch(e){ $("status").innerHTML = '<span class="bad">'+(e && e.message === "big" ? t.fileBig : t.fail)+'</span>'; refresh(); }
 };
