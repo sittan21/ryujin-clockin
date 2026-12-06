@@ -90,7 +90,13 @@
       <label id="l_passportExp"></label><input type="date" id="passportExp">
       <label id="l_wpNo"></label><input id="wpNo" autocomplete="off">
       <label id="l_wpExp"></label><input type="date" id="wpExp">
+      <label id="l_wpCopy"></label>
+      <input id="wpCopy" type="file" accept="image/*,application/pdf">
+      <div class="hint" id="h_wpCopy"></div>
       <label id="l_pink"></label><input id="pink" autocomplete="off">
+      <label id="l_pinkCopy"></label>
+      <input id="pinkCopy" type="file" accept="image/*,application/pdf">
+      <div class="hint" id="h_pinkCopy"></div>
     </div>
     <label id="l_idCopy"></label>
     <input id="idCopy" type="file" accept="image/*,application/pdf">
@@ -162,7 +168,7 @@
 const CONFIG = { LIFF_ID: "2010363505-BOUGS7S4", WEBHOOK_URL: "https://sittan.app.n8n.cloud/webhook/profile-api" };
 
 const $ = id => document.getElementById(id);
-const state = { userId:"", token:"", bank:"", lang:"th", loaded:false, has:{idCopy:0,houseReg:0,edu:0,bankBook:0} };
+const state = { userId:"", token:"", bank:"", lang:"th", loaded:false, has:{idCopy:0,houseReg:0,edu:0,bankBook:0,wpCopy:0,pinkCopy:0} };
 function isThai(){ return $("natSel").value === "ไทย"; }
 
 /* ข้อความสองภาษา — ภาษาพม่าใช้คำจากฟอร์มพม่าเดิม + ร่างเพิ่มเติม (ให้คนพม่าตรวจ) */
@@ -173,6 +179,7 @@ const T = {
     g1:"1. ข้อมูลส่วนตัว", g2:"2. เอกสารประจำตัว", g3:"3. ติดต่อและที่อยู่", g4:"4. ผู้ติดต่อฉุกเฉิน", g5:"5. บัญชีรับเงินเดือน", g6:"6. เอกสารแนบ",
     regAddress:"ที่อยู่ตามทะเบียนบ้าน", sameAddr:"ที่อยู่ปัจจุบันตรงกับที่อยู่ตามทะเบียนบ้าน",
     hRegAddress:"ตามสำเนาทะเบียนบ้าน", hAddressCur:"ถ้าไม่ตรง กรอกที่อยู่ที่พักอาศัยอยู่จริงตอนนี้",
+    wpCopy:"สำเนา Work Permit (ถ้ามี)", pinkCopy:"สำเนาบัตรชมพู (ถ้ามี)",
     idCopy:"สำเนาบัตรประชาชน", idCopyF:"สำเนาพาสปอร์ต", houseReg:"สำเนาทะเบียนบ้าน", edu:"วุฒิการศึกษา (ถ้ามี)", bankBook:"สำเนาหน้าสมุดบัญชีธนาคาร",
     hFile:"ถ่ายรูปหรือเลือกไฟล์ (รูปภาพ/PDF) · เลือกใหม่จะเพิ่มเป็นไฟล์ใหม่", haveFile:"✅ มีไฟล์ในระบบแล้ว", needFile:"ต้องแนบ",
     fileNote:"แนบรูปให้ชัด เห็นข้อความครบ · ข้อมูลนี้บริษัทเก็บเป็นความลับ ใช้เฉพาะงานบุคคลและเงินเดือน",
@@ -195,6 +202,7 @@ const T = {
     g1:"၁။ ကိုယ်ရေးအချက်အလက်", g2:"၂။ အထောက်အထားစာရွက်စာတမ်း", g3:"၃။ ဆက်သွယ်ရန်နှင့် လိပ်စာ", g4:"၄။ အရေးပေါ်ဆက်သွယ်ရန်", g5:"၅။ လစာလက်ခံမည့် ဘဏ်အကောင့်", g6:"၆။ တွဲပါစာရွက်စာတမ်းများ",
     regAddress:"အိမ်ထောင်စုစာရင်း (ထိုင်း Tabien Baan) အလိုက် လိပ်စာ", sameAddr:"လက်ရှိနေရပ်လိပ်စာသည် အိမ်ထောင်စုစာရင်းလိပ်စာနှင့် တူသည်",
     hRegAddress:"အိမ်ထောင်စုစာရင်းမိတ္တူအတိုင်း", hAddressCur:"မတူလျှင် လက်ရှိ နေထိုင်သည့်လိပ်စာကို ဖြည့်ပါ",
+    wpCopy:"အလုပ်လုပ်ခွင့် (Work Permit) မိတ္တူ (ရှိလျှင်)", pinkCopy:"ပန်းရောင်ကတ် မိတ္တူ (ရှိလျှင်)",
     idCopy:"ပြည်သူ့မှတ်ပုံတင်မိတ္တူ", idCopyF:"ပတ်စပို့မိတ္တူ", houseReg:"အိမ်ထောင်စုစာရင်းမိတ္တူ", edu:"ပညာအရည်အချင်းလက်မှတ် (ရှိလျှင်)", bankBook:"ဘဏ်စာအုပ်ပထမစာမျက်နှာ မိတ္တူ",
     hFile:"ဓာတ်ပုံရိုက်ပါ သို့မဟုတ် ဖိုင်ရွေးပါ (ပုံ/PDF) · အသစ်ရွေးလျှင် ဖိုင်အသစ်အဖြစ် ထပ်တိုးမည်", haveFile:"✅ ဖိုင်ရှိပြီးသား", needFile:"ထည့်ရန်လိုသည်",
     fileNote:"စာသားများ ပြတ်သားစွာမြင်ရအောင် ရိုက်ပါ · ဤအချက်အလက်ကို ကုမ္ပဏီက လျှို့ဝှက်ထားမည်",
@@ -213,7 +221,7 @@ const T = {
   }
 };
 
-const LABEL_IDS = ["nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","emName","emRel","emPhone","bank","account"];
+const LABEL_IDS = ["nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","wpCopy","pinkCopy","emName","emRel","emPhone","bank","account"];
 function applyLang(){
   const t = T[state.lang];
   document.documentElement.lang = state.lang === "my" ? "my" : "th";
@@ -223,7 +231,7 @@ function applyLang(){
   $("l_idCopy").textContent = (isThai() ? t.idCopy : t.idCopyF) + (state.has.idCopy ? "" : " *");
   $("l_houseReg").textContent = t.houseReg + (state.has.houseReg ? "" : " *");
   $("l_bankBook").textContent = t.bankBook + (state.has.bankBook ? "" : " *");
-  ["idCopy","houseReg","edu","bankBook"].forEach(k => {
+  ["idCopy","houseReg","edu","bankBook","wpCopy","pinkCopy"].forEach(k => {
     $("h_"+k).innerHTML = t.hFile + (state.has[k] ? '<div class="got">'+t.haveFile+' ('+state.has[k]+')</div>' : "");
   });
   $("l_title").textContent = t.title_;
@@ -298,7 +306,7 @@ async function prepFile(file){
   const base = (file.name || "photo").replace(/\.[^.]+$/, "");
   return { filename: base + ".jpg", contentType: "image/jpeg", file: b64 };
 }
-["idCopy","houseReg","edu","bankBook"].forEach(k => $(k).addEventListener("change", refresh));
+["idCopy","houseReg","edu","bankBook","wpCopy","pinkCopy"].forEach(k => $(k).addEventListener("change", refresh));
 
 /* ฟิลด์ที่ฟอร์มนี้อ่าน/เขียน (key เดียวกับ workflow) */
 const KEYS = ["title","nameTh","nameEn","nickname","birth","gender","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","emName","emRel","emPhone","account"];
@@ -340,7 +348,7 @@ async function loadExisting(){
     else { $("natSel").value = "__other"; $("natOther").value = nat; }
     setBank(d.bank);
     $("sameAddr").checked = !!d.sameAddr;
-    state.has = Object.assign({idCopy:0,houseReg:0,edu:0,bankBook:0}, d.has || {});
+    state.has = Object.assign({idCopy:0,houseReg:0,edu:0,bankBook:0,wpCopy:0,pinkCopy:0}, d.has || {});
     state.loaded = true; syncNat(); refresh();
   }catch(e){ $("status").innerHTML = '<span class="bad">'+T[state.lang].fail+'</span>'; }
 }
@@ -360,9 +368,10 @@ $("submit").onclick = async () => {
   } else { delete data.sameAddr; }
   try{
     const files = {};
-    for(const k of ["idCopy","houseReg","edu","bankBook"]){
+    for(const k of ["idCopy","houseReg","edu","bankBook","wpCopy","pinkCopy"]){
       const f = $(k).files && $(k).files[0];
-      if(f && (k !== "houseReg" || isThai())) files[k] = await prepFile(f);
+      const thaiOnly = (k === "houseReg"), foreignOnly = (k === "wpCopy" || k === "pinkCopy");
+      if(f && (!thaiOnly || isThai()) && (!foreignOnly || !isThai())) files[k] = await prepFile(f);
     }
     const r = await callApi({ action:"save", accessToken: state.token || "", data, files });
     if(r && r.ok === false){ $("status").innerHTML = '<span class="bad">'+t.notFound+'</span>'; $("submit").disabled = false; return; }
