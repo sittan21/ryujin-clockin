@@ -158,6 +158,12 @@
     <div class="hint" id="h_bankBook"></div>
   </fieldset>
 
+  <fieldset>
+    <legend id="t_g6"></legend>
+    <div class="note" id="t_pdpa" style="margin-top:12px"></div>
+    <label class="chk"><input type="checkbox" id="consent"><span id="l_consent"></span></label>
+  </fieldset>
+
   <button id="submit" disabled></button>
   <div id="status"></div>
 
@@ -176,7 +182,9 @@ const T = {
   th: {
     title:"📝 ข้อมูลพนักงาน",
     note:"กรอกให้ครบและตรงกับเอกสารจริง · ข้อมูลที่มีอยู่แล้วจะขึ้นให้ แก้ได้ · เว้นว่างช่องที่ไม่มี",
-    g1:"1. ข้อมูลส่วนตัว", g2:"2. เอกสารประจำตัว", g3:"3. ติดต่อและที่อยู่", g4:"4. ผู้ติดต่อฉุกเฉิน", g5:"5. บัญชีรับเงินเดือน", g6:"6. เอกสารแนบ",
+    g1:"1. ข้อมูลส่วนตัว", g2:"2. เอกสารประจำตัว", g3:"3. ติดต่อและที่อยู่", g4:"4. ผู้ติดต่อฉุกเฉิน", g5:"5. บัญชีรับเงินเดือน", g6:"6. ความยินยอม (PDPA)",
+    pdpa:"บริษัท โปร อีลิท ฟู้ด จำกัด เก็บและใช้ข้อมูลกับสำเนาเอกสารที่คุณกรอก/แนบ เพื่อการจ้างงาน จ่ายเงินเดือน ประกันสังคม ภาษี และใบอนุญาตทำงาน โดยอาจส่งให้ธนาคาร สำนักงานบัญชี และหน่วยงานราชการเท่าที่จำเป็น · เก็บตลอดการจ้างงานและตามระยะเวลาที่กฎหมายกำหนด · คุณขอดู แก้ไข หรือลบข้อมูลได้โดยติดต่อบริษัท",
+    consent:"ข้าพเจ้าอ่านแล้วและยินยอม *",
     regAddress:"ที่อยู่ตามทะเบียนบ้าน", sameAddr:"ที่อยู่ปัจจุบันตรงกับที่อยู่ตามทะเบียนบ้าน",
     hRegAddress:"ตามสำเนาทะเบียนบ้าน", hAddressCur:"ถ้าไม่ตรง กรอกที่อยู่ที่พักอาศัยอยู่จริงตอนนี้",
     wpCopy:"สำเนา Work Permit (ถ้ามี)", pinkCopy:"สำเนาบัตรชมพู (ถ้ามี)",
@@ -199,7 +207,9 @@ const T = {
   my: {
     title:"📝 ဝန်ထမ်းအချက်အလက်",
     note:"စာရွက်စာတမ်းအတိုင်း မှန်ကန်စွာ ဖြည့်ပါ · ရှိပြီးသားအချက်အလက် ပေါ်လာမည် ပြင်နိုင်သည် · မရှိလျှင် ချန်ထားပါ",
-    g1:"၁။ ကိုယ်ရေးအချက်အလက်", g2:"၂။ အထောက်အထားစာရွက်စာတမ်း", g3:"၃။ ဆက်သွယ်ရန်နှင့် လိပ်စာ", g4:"၄။ အရေးပေါ်ဆက်သွယ်ရန်", g5:"၅။ လစာလက်ခံမည့် ဘဏ်အကောင့်", g6:"၆။ တွဲပါစာရွက်စာတမ်းများ",
+    g1:"၁။ ကိုယ်ရေးအချက်အလက်", g2:"၂။ အထောက်အထားစာရွက်စာတမ်း", g3:"၃။ ဆက်သွယ်ရန်နှင့် လိပ်စာ", g4:"၄။ အရေးပေါ်ဆက်သွယ်ရန်", g5:"၅။ လစာလက်ခံမည့် ဘဏ်အကောင့်", g6:"၆။ သဘောတူညီချက် (PDPA)",
+    pdpa:"Pro Elite Food Co., Ltd. သည် သင်ဖြည့်သွင်း/တွဲပေးသော အချက်အလက်နှင့် စာရွက်စာတမ်းမိတ္တူများကို အလုပ်ခန့်ထားရေး၊ လစာပေးချေရေး၊ လူမှုဖူလုံရေး၊ အခွန်နှင့် အလုပ်လုပ်ခွင့်ကိစ္စများအတွက် သိမ်းဆည်းအသုံးပြုပါမည်။ လိုအပ်သလောက် ဘဏ်၊ စာရင်းကိုင်ရုံးနှင့် အစိုးရဌာနများသို့ ပေးပို့နိုင်ပါသည်။ အလုပ်လုပ်နေစဉ်ကာလနှင့် ဥပဒေသတ်မှတ်သည့်ကာလအထိ သိမ်းထားပါမည်။ ကုမ္ပဏီကို ဆက်သွယ်၍ သင့်အချက်အလက်ကို ကြည့်ရှု၊ ပြင်ဆင် သို့မဟုတ် ဖျက်ရန် တောင်းဆိုနိုင်ပါသည်။",
+    consent:"ဖတ်ပြီးပါပြီ၊ သဘောတူပါသည် *",
     regAddress:"အိမ်ထောင်စုစာရင်း (ထိုင်း Tabien Baan) အလိုက် လိပ်စာ", sameAddr:"လက်ရှိနေရပ်လိပ်စာသည် အိမ်ထောင်စုစာရင်းလိပ်စာနှင့် တူသည်",
     hRegAddress:"အိမ်ထောင်စုစာရင်းမိတ္တူအတိုင်း", hAddressCur:"မတူလျှင် လက်ရှိ နေထိုင်သည့်လိပ်စာကို ဖြည့်ပါ",
     wpCopy:"အလုပ်လုပ်ခွင့် (Work Permit) မိတ္တူ (ရှိလျှင်)", pinkCopy:"ပန်းရောင်ကတ် မိတ္တူ (ရှိလျှင်)",
@@ -221,12 +231,15 @@ const T = {
   }
 };
 
-const LABEL_IDS = ["nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","wpCopy","pinkCopy","emName","emRel","emPhone","bank","account"];
+const LABEL_IDS = ["nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","wpCopy","pinkCopy","emName","emRel","emPhone","bank","account","consent"];
+/* ช่องบังคับที่ต้องมีดอกจัน (ไฟล์แนบใส่แยกด้านล่าง) */
+const REQUIRED_LABELS = ["nameEn","idCard","passport","phone","address","regAddress","bank","account"];
 function applyLang(){
   const t = T[state.lang];
   document.documentElement.lang = state.lang === "my" ? "my" : "th";
   $("t_title").textContent = t.title; $("t_note").textContent = t.note;
-  ["g1","g2","g3","g4","g5"].forEach(k => $("t_"+k).textContent = t[k]);
+  ["g1","g2","g3","g4","g5","g6"].forEach(k => $("t_"+k).textContent = t[k]);
+  $("t_pdpa").textContent = t.pdpa;
   $("h_regAddress").textContent = t.hRegAddress;
   $("l_idCopy").textContent = (isThai() ? t.idCopy : t.idCopyF) + (state.has.idCopy ? "" : " *");
   $("l_houseReg").textContent = t.houseReg + (state.has.houseReg ? "" : " *");
@@ -236,6 +249,7 @@ function applyLang(){
   });
   $("l_title").textContent = t.title_;
   LABEL_IDS.forEach(k => $("l_"+k).textContent = t[k]);
+  REQUIRED_LABELS.forEach(k => $("l_"+k).textContent += " *");
   $("h_nameEn").textContent = t.hNameEn; $("h_idCard").textContent = t.hIdCard;
   $("h_address").textContent = (isThai() && !$("sameAddr").checked) ? t.hAddressCur + " · " + t.hAddress : t.hAddress;
   $("h_account").textContent = t.hAccount;
@@ -282,7 +296,8 @@ function refresh(){
   const addrOk = thai
     ? $("regAddress").value.trim() && (same || $("address").value.trim())
     : $("address").value.trim();
-  const ok = state.loaded && $("nameEn").value.trim() && $("phone").value.trim() && state.bank && $("account").value.length >= 6
+  const idOk = thai ? $("idCard").value.length === 13 : $("passport").value.trim().length >= 5;
+  const ok = state.loaded && $("consent").checked && idOk && $("nameEn").value.trim() && $("phone").value.trim() && state.bank && $("account").value.length >= 6
     && addrOk && hasFile("idCopy") && hasFile("bankBook") && (!thai || hasFile("houseReg"));
   $("submit").disabled = !ok;
 }
@@ -341,7 +356,6 @@ async function loadExisting(){
     const d = (data && data.data) || {};
     KEYS.forEach(k => { if(d[k] !== undefined && d[k] !== null) $(k).value = d[k]; });
     if(d.code){ $("who").innerHTML += " · <b>" + d.code + "</b>"; }
-    if(d.isNew){ $("who").innerHTML += " · 🆕 ลงทะเบียนพนักงานใหม่ / ဝန်ထမ်းအသစ် မှတ်ပုံတင်ခြင်း"; }
     const nat = (d.nationality || "").trim();
     if(nat === "" || nat === "ไทย"){ $("natSel").value = "ไทย"; }
     else if(nat === "မြန်မာ" || /myanmar|burm|พม่า|เมียนมา/i.test(nat)){ $("natSel").value = "မြန်မာ"; }
@@ -373,9 +387,9 @@ $("submit").onclick = async () => {
       const thaiOnly = (k === "houseReg"), foreignOnly = (k === "wpCopy" || k === "pinkCopy");
       if(f && (!thaiOnly || isThai()) && (!foreignOnly || !isThai())) files[k] = await prepFile(f);
     }
-    const r = await callApi({ action:"save", accessToken: state.token || "", data, files });
-    if(r && r.ok === false){ $("status").innerHTML = '<span class="bad">'+t.notFound+'</span>'; $("submit").disabled = false; return; }
-    $("status").innerHTML = '<span class="ok">'+t.okMsg+'</span>' + ((r && r.isNew) ? '<div style="font-weight:400;font-size:13px;color:#555;margin-top:6px">รหัสพนักงานของคุณ / သင့်ဝန်ထမ်းကုဒ်: <b style="font-size:16px;color:#16a34a">' + (r.code || '') + '</b><br>บริษัทจะกำหนดสาขาและแจ้งให้ทราบ<br>ကုမ္ပဏီမှ ဌာနခွဲ သတ်မှတ်ပြီး အကြောင်းကြားပါမည်</div>' : '');
+    const r = await callApi({ action:"save", consent: $("consent").checked, accessToken: state.token || "", data, files });
+    if(!r || r.ok !== true){ $("status").innerHTML = '<span class="bad">'+(r && r.reason === "not_found" ? t.notFound : t.fail)+'</span>'; $("submit").disabled = false; return; }
+    $("status").innerHTML = '<span class="ok">'+t.okMsg+'</span>';
     if(CONFIG.LIFF_ID && window.liff && liff.isInClient && liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1800);
   }catch(e){ $("status").innerHTML = '<span class="bad">'+(e && e.message === "big" ? t.fileBig : t.fail)+'</span>'; refresh(); }
 };
