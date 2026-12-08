@@ -5,55 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ข้อมูลพนักงาน — Ryujin</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0 auto; font-family:-apple-system,"Segoe UI","Sarabun",sans-serif; background:#f2f3f5;
-    color:#1a1a1a; padding:16px 16px 40px; max-width:480px; }
-  h1 { font-size:20px; text-align:center; margin:8px 0 4px; }
-  #who { text-align:center; font-size:15px; color:#555; margin-bottom:6px; min-height:20px; }
-  #who b { color:#16a34a; }
-  .lang { display:flex; gap:8px; margin:8px 0 4px; }
-  .lang button { flex:1; padding:10px; border:2px solid #ddd; border-radius:10px; background:#fff;
-    font-size:15px; font-weight:700; font-family:inherit; color:#555; cursor:pointer; }
-  .lang button.sel { border-color:#16a34a; background:#eafaef; color:#16a34a; }
-  .note { font-size:13px; color:#666; background:#eef6ee; border:1px solid #cfe6cf; padding:10px 12px;
-    border-radius:10px; margin:8px 0 4px; line-height:1.5; }
-  fieldset { border:none; background:#fff; border-radius:14px; padding:6px 14px 14px; margin:14px 0; }
-  legend { font-size:15px; font-weight:800; color:#16a34a; padding:0 6px; }
-  label { display:block; font-size:14px; font-weight:700; margin:14px 0 5px; }
-  input, select, textarea { width:100%; padding:12px; border:1px solid #ccc; border-radius:10px;
-    font-size:16px; font-family:inherit; background:#fff; }
-  textarea { min-height:78px; resize:vertical; }
-  .hint { font-size:12px; color:#888; margin-top:4px; }
+  :root{ color-scheme:light; --navy:#173B63; --blue:#2F6690; --pale:#EAF2F8; --bg:#F4F7FB; --ink:#1F2937; --mute:#64748B; --line:#D8E1EA; --soft:#F5F9FC; --ok:#16805D; --bad:#B42318; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Kanit","Noto Sans Myanmar",-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding-bottom:170px; }
+  html[lang=my] body { line-height:1.85; }
+  .wrap { max-width:600px; margin:0 auto; padding:0 16px; }
+  button:focus-visible, input[type=checkbox]:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+
+  header { background:linear-gradient(160deg,var(--navy) 0%,#1F4B78 100%); color:#fff; padding:16px 0 48px; }
+  header button:focus-visible { outline-color:#fff; }
+  .brand { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .brand small { min-width:0; font-size:11px; letter-spacing:.14em; font-weight:500; color:#C9DAEA; }
+  h1 { font-size:23px; font-weight:600; margin:16px 0 2px; }
+  .sub { margin:0; font-size:14px; font-weight:300; color:#E3EDF6; }
+  #who { font-size:13px; font-weight:300; color:#C9DAEA; min-height:22px; margin-top:8px; }
+  #who b { font-weight:500; color:#fff; }
+  .lang { flex:none; display:flex; background:rgba(255,255,255,.14); border-radius:999px; padding:3px; }
+  .lang button { min-height:44px; min-width:60px; border:0; background:transparent; color:#fff; font:500 13px "Kanit","Noto Sans Myanmar",sans-serif; padding:4px 14px; border-radius:999px; cursor:pointer; }
+  .lang button.sel { background:#fff; color:var(--navy); font-weight:600; }
+
+  main.wrap { position:relative; margin-top:-30px; }
+  .intro { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:13.5px; font-weight:300; color:var(--ink); box-shadow:0 6px 18px rgba(23,59,99,.10); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 16px 20px; margin-top:14px; box-shadow:0 2px 8px rgba(23,59,99,.05); scroll-margin-top:12px; }
+  .card h2 { display:flex; align-items:center; gap:11px; margin:0 0 6px; font-size:16.5px; font-weight:600; color:var(--navy); }
+  .card h2 i { flex:none; width:30px; height:30px; border-radius:9px; background:var(--pale); color:var(--navy); font:600 14px "Kanit",sans-serif; display:flex; align-items:center; justify-content:center; }
+  .card h2 span { min-width:0; }
+
+  label { display:block; font-size:13.5px; font-weight:500; color:var(--ink); margin:16px 0 6px; overflow-wrap:break-word; }
+  .req { color:var(--bad); font-weight:600; font-size:16px; line-height:1; }
+  input, select, textarea { width:100%; min-height:48px; padding:11px 13px; border:1px solid var(--line); border-radius:11px; font:400 16px "Kanit","Noto Sans Myanmar",sans-serif; color:var(--ink); background:var(--soft); outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:var(--blue); background:#fff; box-shadow:0 0 0 3px rgba(47,102,144,.25); }
+  input[type=date] { -webkit-appearance:none; appearance:none; }
+  textarea { min-height:84px; resize:vertical; }
+  .hint { font-size:12.5px; font-weight:300; color:var(--mute); margin-top:6px; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .banks { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .banks button { padding:12px 8px; border:2px solid #ddd; border-radius:12px; background:#fff;
-    font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; color:#444; }
-  .banks button.sel { border-color:#16a34a; background:#eafaef; color:#16a34a; }
-  #submit { width:100%; border:none; border-radius:14px; padding:16px; font-size:17px; font-weight:700;
-    background:#16a34a; color:#fff; margin-top:10px; cursor:pointer; font-family:inherit; }
-  #submit:disabled { opacity:.45; }
-  #status { margin-top:14px; text-align:center; font-size:15px; min-height:24px; font-weight:600; }
-  .ok{color:#16a34a;} .bad{color:#c0392b;} .wait{color:#e67e22;}
-  .hide { display:none; }
-  label.chk { display:flex; align-items:center; gap:10px; margin:14px 0 4px; padding:12px; background:#eafaef;
-    border:2px solid #cfe6cf; border-radius:10px; font-weight:700; }
-  label.chk input { width:22px; height:22px; flex:none; padding:0; accent-color:#16a34a; }
-  input[type=file] { padding:10px; font-size:14px; }
-  .got { font-size:13px; color:#16a34a; font-weight:700; margin-top:4px; }
+  .two > div { min-width:0; display:flex; flex-direction:column; justify-content:flex-end; }  /* ป้ายพม่ายาว 2 บรรทัด ช่องกรอกยังตรงกัน */
+
+  input.vh { position:absolute; opacity:0; width:1px; height:1px; min-height:0; padding:0; border:0; pointer-events:none; }
+  label.up { display:flex; align-items:center; gap:12px; min-height:72px; margin:0; padding:12px; border:1.5px dashed var(--blue); border-radius:12px; background:#fff; cursor:pointer; scroll-margin-top:60px; }
+  input.vh:focus-visible + label.up { outline:3px solid var(--blue); outline-offset:2px; }
+  label.up .thumb { flex:none; width:48px; height:48px; border-radius:11px; background:var(--pale); color:var(--blue); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:12px; font-weight:600; }
+  label.up .thumb img { width:100%; height:100%; object-fit:cover; }
+  label.up .txt { min-width:0; }
+  label.up b { display:block; font-size:14px; font-weight:500; color:var(--navy); }
+  label.up small { display:block; font-size:12px; font-weight:300; color:var(--mute); overflow-wrap:anywhere; }
+  label.up.done { border-style:solid; border-color:var(--ok); background:#F0F9F5; }
+  label.up.done .thumb { background:#D7F0E5; color:var(--ok); font-size:20px; }
+  label.up.done b { color:var(--ok); }
+
+  .banks { display:grid; grid-template-columns:1fr 1fr; gap:8px; scroll-margin-top:60px; }
+  .banks button { display:flex; align-items:center; gap:10px; min-height:56px; padding:10px; border:1.5px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; text-align:left; font:500 14px "Kanit","Noto Sans Myanmar",sans-serif; color:var(--ink); }
+  .banks .logo { position:relative; flex:none; width:34px; height:34px; border-radius:9px; background:var(--c); color:#fff; display:flex; align-items:center; justify-content:center; font:600 11px "Kanit",sans-serif; overflow:hidden; }
+  .banks .logo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .banks button.sel { border-color:var(--blue); background:var(--pale); color:var(--navy); font-weight:600; box-shadow:0 0 0 2px var(--blue); }
+
+  label.chk { display:flex; align-items:center; gap:12px; min-height:54px; margin:14px 0 0; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; font-weight:500; cursor:pointer; scroll-margin-top:60px; }
+  label.chk input { width:24px; height:24px; min-height:0; flex:none; padding:0; accent-color:var(--blue); box-shadow:none; }
+  .note { font-size:13px; font-weight:300; color:var(--ink); background:var(--pale); border-radius:12px; padding:13px 14px; margin-top:12px; }
+
+  .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.97); border-top:1px solid var(--line); padding:10px 0 calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(23,59,99,.08); }
+  .track { height:6px; background:var(--pale); border-radius:99px; overflow:hidden; }
+  .track i { display:block; height:100%; width:0; background:var(--blue); transition:width .25s; }
+  .track i.full { background:var(--ok); }
+  #todo { display:block; width:100%; min-height:44px; border:0; background:none; padding:4px 0; text-align:center; font:400 13px "Kanit","Noto Sans Myanmar",sans-serif; color:var(--mute); cursor:pointer; }
+  #submit { width:100%; min-height:50px; border:0; border-radius:13px; padding:12px; font:600 16px "Kanit","Noto Sans Myanmar",sans-serif; background:var(--navy); color:#fff; cursor:pointer; }
+  #submit:disabled { background:var(--line); color:#52627A; cursor:default; }
+  #status { text-align:center; font-size:14px; font-weight:500; }
+  #status:not(:empty) { margin-top:8px; }
+  .ok{color:var(--ok);} .bad{color:var(--bad);} .wait{color:#8A5A12;}
+  .hide { display:none !important; }
 </style>
 </head>
 <body>
-  <h1 id="t_title">📝 ข้อมูลพนักงาน</h1>
-  <div id="who">…</div>
-  <div class="lang">
-    <button id="lang_th" class="sel">ไทย</button>
-    <button id="lang_my">မြန်မာ</button>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <small>RYUJIN · PRO ELITE FOOD</small>
+      <div class="lang">
+        <button id="lang_th" class="sel">ไทย</button>
+        <button id="lang_my">မြန်မာ</button>
+      </div>
+    </div>
+    <h1 id="t_title">ข้อมูลพนักงาน</h1>
+    <p class="sub" id="t_sub"></p>
+    <div id="who">…</div>
   </div>
-  <div class="note" id="t_note"></div>
+</header>
 
-  <fieldset>
-    <legend id="t_g1"></legend>
+<main class="wrap">
+  <div class="intro" id="t_note"></div>
+
+  <section class="card">
+    <h2><i>1</i><span id="t_g1"></span></h2>
     <label id="l_title"></label>
     <input id="title" placeholder="Mr. / Ms. / นาย / นาง / นางสาว">
     <label id="l_nameTh"></label>
@@ -76,10 +122,10 @@
       <option value="__other">อื่นๆ / Other</option>
     </select>
     <input id="natOther" class="hide" placeholder="Nationality" style="margin-top:8px">
-  </fieldset>
+  </section>
 
-  <fieldset>
-    <legend id="t_g2"></legend>
+  <section class="card">
+    <h2><i>2</i><span id="t_g2"></span></h2>
     <div id="boxThai">
       <label id="l_idCard"></label>
       <input id="idCard" type="tel" inputmode="numeric" maxlength="13" autocomplete="off">
@@ -92,22 +138,18 @@
       <label id="l_wpExp"></label><input type="date" id="wpExp">
       <label id="l_wpCopy"></label>
       <input id="wpCopy" type="file" accept="image/*,application/pdf">
-      <div class="hint" id="h_wpCopy"></div>
       <label id="l_pink"></label><input id="pink" autocomplete="off">
       <label id="l_pinkCopy"></label>
       <input id="pinkCopy" type="file" accept="image/*,application/pdf">
-      <div class="hint" id="h_pinkCopy"></div>
     </div>
     <label id="l_idCopy"></label>
     <input id="idCopy" type="file" accept="image/*,application/pdf">
-    <div class="hint" id="h_idCopy"></div>
     <label id="l_edu"></label>
     <input id="edu" type="file" accept="image/*,application/pdf">
-    <div class="hint" id="h_edu"></div>
-  </fieldset>
+  </section>
 
-  <fieldset>
-    <legend id="t_g3"></legend>
+  <section class="card">
+    <h2><i>3</i><span id="t_g3"></span></h2>
     <label id="l_phone"></label><input id="phone" type="tel" inputmode="tel" autocomplete="off">
     <label id="l_lineId"></label><input id="lineId" autocomplete="off">
     <label id="l_email"></label><input id="email" type="email" autocomplete="off">
@@ -117,7 +159,6 @@
       <div id="boxHouseReg">
         <label id="l_houseReg"></label>
         <input id="houseReg" type="file" accept="image/*,application/pdf">
-        <div class="hint" id="h_houseReg"></div>
       </div>
       <label class="chk"><input type="checkbox" id="sameAddr"><span id="l_sameAddr"></span></label>
     </div>
@@ -125,47 +166,53 @@
       <label id="l_address"></label><textarea id="address"></textarea>
       <div class="hint" id="h_address"></div>
     </div>
-  </fieldset>
+  </section>
 
-  <fieldset>
-    <legend id="t_g4"></legend>
+  <section class="card">
+    <h2><i>4</i><span id="t_g4"></span></h2>
     <label id="l_emName"></label><input id="emName" autocomplete="off">
     <div class="two">
       <div><label id="l_emRel"></label><input id="emRel" autocomplete="off"></div>
       <div><label id="l_emPhone"></label><input id="emPhone" type="tel" inputmode="tel" autocomplete="off"></div>
     </div>
-  </fieldset>
+  </section>
 
-  <fieldset>
-    <legend id="t_g5"></legend>
-    <div class="note" id="t_bankNote" style="margin-top:12px"></div>
+  <section class="card">
+    <h2><i>5</i><span id="t_g5"></span></h2>
+    <div class="note" id="t_bankNote"></div>
     <label id="l_bank"></label>
     <div class="banks" id="banks">
-      <button data-b="กสิกรไทย">🟢 กสิกรไทย</button>
-      <button data-b="ไทยพาณิชย์">🟣 ไทยพาณิชย์</button>
-      <button data-b="กรุงไทย">🔵 กรุงไทย</button>
-      <button data-b="กรุงเทพ">🔷 กรุงเทพ</button>
-      <button data-b="กรุงศรีอยุธยา">🟡 กรุงศรี</button>
-      <button data-b="ออมสิน">🌸 ออมสิน</button>
-      <button data-b="ทหารไทยธนชาต">🔶 ttb</button>
-      <button data-b="อื่นๆ">➕ อื่นๆ</button>
+      <button data-b="กสิกรไทย"><span class="logo" style="--c:#138f2d">K<img src="banks/KBANK.png" alt="" onerror="this.remove()"></span>กสิกรไทย</button>
+      <button data-b="ไทยพาณิชย์"><span class="logo" style="--c:#4e2a84">SCB<img src="banks/SCB.png" alt="" onerror="this.remove()"></span>ไทยพาณิชย์</button>
+      <button data-b="กรุงไทย"><span class="logo" style="--c:#149bd7">KTB<img src="banks/KTB.png" alt="" onerror="this.remove()"></span>กรุงไทย</button>
+      <button data-b="กรุงเทพ"><span class="logo" style="--c:#1e3a8a">BBL<img src="banks/BBL.png" alt="" onerror="this.remove()"></span>กรุงเทพ</button>
+      <button data-b="กรุงศรีอยุธยา"><span class="logo" style="--c:#c99700">BAY<img src="banks/BAY.png" alt="" onerror="this.remove()"></span>กรุงศรี</button>
+      <button data-b="ออมสิน"><span class="logo" style="--c:#d81b78">GSB<img src="banks/GSB.png" alt="" onerror="this.remove()"></span>ออมสิน</button>
+      <button data-b="ทหารไทยธนชาต"><span class="logo" style="--c:#0b5cab">ttb<img src="banks/TTB.png" alt="" onerror="this.remove()"></span>ทีทีบี</button>
+      <button data-b="อื่นๆ"><span class="logo" style="--c:#94a3b8">+</span>อื่นๆ</button>
     </div>
     <label id="l_account"></label>
     <input id="account" type="tel" inputmode="numeric" autocomplete="off">
     <div class="hint" id="h_account"></div>
     <label id="l_bankBook"></label>
     <input id="bankBook" type="file" accept="image/*,application/pdf">
-    <div class="hint" id="h_bankBook"></div>
-  </fieldset>
+  </section>
 
-  <fieldset>
-    <legend id="t_g6"></legend>
-    <div class="note" id="t_pdpa" style="margin-top:12px"></div>
+  <section class="card">
+    <h2><i>6</i><span id="t_g6"></span></h2>
+    <div class="note" id="t_pdpa"></div>
     <label class="chk"><input type="checkbox" id="consent"><span id="l_consent"></span></label>
-  </fieldset>
+  </section>
+</main>
 
-  <button id="submit" disabled></button>
-  <div id="status"></div>
+<div class="bar">
+  <div class="wrap">
+    <div class="track"><i id="prog"></i></div>
+    <button id="todo" type="button"></button>
+    <button id="submit" disabled></button>
+    <div id="status"></div>
+  </div>
+</div>
 
 <script>
 /* ===== ตั้งค่า =====
@@ -180,7 +227,9 @@ function isThai(){ return $("natSel").value === "ไทย"; }
 /* ข้อความสองภาษา — ภาษาพม่าใช้คำจากฟอร์มพม่าเดิม + ร่างเพิ่มเติม (ให้คนพม่าตรวจ) */
 const T = {
   th: {
-    title:"📝 ข้อมูลพนักงาน",
+    title:"ข้อมูลพนักงาน", sub:"กรอกข้อมูลของคุณ แล้วกดบันทึก",
+    loading:"กำลังโหลดข้อมูล…", remain:"เหลือที่ต้องกรอก {n} ข้อ · แตะเพื่อไปดู", ready:"ครบแล้ว กดบันทึกได้", bankBad:"เลขบัญชีไม่ครบ หรือยังไม่เลือกธนาคาร",
+    upPick:"ถ่ายรูป หรือเลือกไฟล์", upSub:"รูปภาพหรือ PDF", upChosen:"เลือกไฟล์แล้ว", upHave:"มีไฟล์ในระบบแล้ว", upMore:"แตะเพื่อเพิ่มไฟล์ใหม่",
     note:"กรอกให้ครบและตรงกับเอกสารจริง · ข้อมูลที่มีอยู่แล้วจะขึ้นให้ แก้ได้ · เว้นว่างช่องที่ไม่มี",
     g1:"1. ข้อมูลส่วนตัว", g2:"2. เอกสารประจำตัว", g3:"3. ติดต่อและที่อยู่", g4:"4. ผู้ติดต่อฉุกเฉิน", g5:"5. บัญชีรับเงินเดือน", g6:"6. ความยินยอม (PDPA)",
     pdpa:"บริษัท โปร อีลิท ฟู้ด จำกัด เก็บและใช้ข้อมูลกับสำเนาเอกสารที่คุณกรอก/แนบ เพื่อการจ้างงาน จ่ายเงินเดือน ประกันสังคม ภาษี และใบอนุญาตทำงาน โดยอาจส่งให้ธนาคาร สำนักงานบัญชี และหน่วยงานราชการเท่าที่จำเป็น · เก็บตลอดการจ้างงานและตามระยะเวลาที่กฎหมายกำหนด · คุณขอดู แก้ไข หรือลบข้อมูลได้โดยติดต่อบริษัท",
@@ -205,7 +254,9 @@ const T = {
     notFound:"⚠️ ไม่พบข้อมูลพนักงาน — แจ้งผู้จัดการ (ยังไม่ลงทะเบียน LINE)", fail:"❌ บันทึกไม่สำเร็จ ลองใหม่", who:"พนักงาน"
   },
   my: {
-    title:"📝 ဝန်ထမ်းအချက်အလက်",
+    title:"ဝန်ထမ်းအချက်အလက်", sub:"သင့်အချက်အလက်ကို ဖြည့်ပြီး သိမ်းဆည်းပါ",
+    loading:"အချက်အလက် ဖွင့်နေသည်…", remain:"ဖြည့်ရန် {n} ခု ကျန်သည် · ကြည့်ရန် နှိပ်ပါ", ready:"ပြည့်စုံပါပြီ၊ သိမ်းနိုင်ပါပြီ", bankBad:"ဘဏ်အကောင့်နံပါတ် မပြည့်စုံ သို့မဟုတ် ဘဏ် မရွေးရသေးပါ",
+    upPick:"ဓာတ်ပုံရိုက်ပါ သို့ ဖိုင်ရွေးပါ", upSub:"ပုံ သို့မဟုတ် PDF", upChosen:"ဖိုင်ရွေးပြီး", upHave:"ဖိုင်ရှိပြီးသား", upMore:"ဖိုင်အသစ်ထည့်ရန် နှိပ်ပါ",
     note:"စာရွက်စာတမ်းအတိုင်း မှန်ကန်စွာ ဖြည့်ပါ · ရှိပြီးသားအချက်အလက် ပေါ်လာမည် ပြင်နိုင်သည် · မရှိလျှင် ချန်ထားပါ",
     g1:"၁။ ကိုယ်ရေးအချက်အလက်", g2:"၂။ အထောက်အထားစာရွက်စာတမ်း", g3:"၃။ ဆက်သွယ်ရန်နှင့် လိပ်စာ", g4:"၄။ အရေးပေါ်ဆက်သွယ်ရန်", g5:"၅။ လစာလက်ခံမည့် ဘဏ်အကောင့်", g6:"၆။ သဘောတူညီချက် (PDPA)",
     pdpa:"Pro Elite Food Co., Ltd. သည် သင်ဖြည့်သွင်း/တွဲပေးသော အချက်အလက်နှင့် စာရွက်စာတမ်းမိတ္တူများကို အလုပ်ခန့်ထားရေး၊ လစာပေးချေရေး၊ လူမှုဖူလုံရေး၊ အခွန်နှင့် အလုပ်လုပ်ခွင့်ကိစ္စများအတွက် သိမ်းဆည်းအသုံးပြုပါမည်။ လိုအပ်သလောက် ဘဏ်၊ စာရင်းကိုင်ရုံးနှင့် အစိုးရဌာနများသို့ ပေးပို့နိုင်ပါသည်။ အလုပ်လုပ်နေစဉ်ကာလနှင့် ဥပဒေသတ်မှတ်သည့်ကာလအထိ သိမ်းထားပါမည်။ ကုမ္ပဏီကို ဆက်သွယ်၍ သင့်အချက်အလက်ကို ကြည့်ရှု၊ ပြင်ဆင် သို့မဟုတ် ဖျက်ရန် တောင်းဆိုနိုင်ပါသည်။",
@@ -237,16 +288,14 @@ const REQUIRED_LABELS = ["nameEn","idCard","passport","phone","address","regAddr
 function applyLang(){
   const t = T[state.lang];
   document.documentElement.lang = state.lang === "my" ? "my" : "th";
-  $("t_title").textContent = t.title; $("t_note").textContent = t.note;
-  ["g1","g2","g3","g4","g5","g6"].forEach(k => $("t_"+k).textContent = t[k]);
+  $("t_title").textContent = t.title; $("t_sub").textContent = t.sub; $("t_note").textContent = t.note;
+  ["g1","g2","g3","g4","g5","g6"].forEach(k => $("t_"+k).textContent = t[k].replace(/^[0-9၀-၉]+\s*[.။]\s*/, ""));
   $("t_pdpa").textContent = t.pdpa;
   $("h_regAddress").textContent = t.hRegAddress;
   $("l_idCopy").textContent = (isThai() ? t.idCopy : t.idCopyF) + (state.has.idCopy ? "" : " *");
   $("l_houseReg").textContent = t.houseReg + (state.has.houseReg ? "" : " *");
   $("l_bankBook").textContent = t.bankBook;
-  ["idCopy","houseReg","edu","bankBook","wpCopy","pinkCopy"].forEach(k => {
-    $("h_"+k).innerHTML = t.hFile + (state.has[k] ? '<div class="got">'+t.haveFile+' ('+state.has[k]+')</div>' : "");
-  });
+  paintUploads();
   $("l_title").textContent = t.title_;
   LABEL_IDS.forEach(k => $("l_"+k).textContent = t[k]);
   REQUIRED_LABELS.forEach(k => $("l_"+k).textContent += " *");
@@ -255,6 +304,46 @@ function applyLang(){
   $("h_account").textContent = t.hAccount;
   $("t_bankNote").textContent = t.bankNote; $("submit").textContent = t.submit;
   $("lang_th").classList.toggle("sel", state.lang==="th"); $("lang_my").classList.toggle("sel", state.lang==="my");
+  markRequired();
+  refresh();
+}
+/* ดอกจันช่องบังคับเป็นสีแดง (เปลี่ยนแค่การแสดงผล ข้อความเท่าเดิม) */
+function markRequired(){
+  document.querySelectorAll('[id^="l_"]').forEach(el => {
+    const s = el.textContent;
+    if(!s.endsWith(" *")) return;
+    const star = document.createElement("span"); star.className = "req"; star.textContent = "*";
+    el.replaceChildren(s.slice(0, -1), star);
+  });
+}
+
+/* ช่องอัปโหลดแบบการ์ด (ซ่อน input ไฟล์ของเบราว์เซอร์) */
+const FILE_KEYS = ["idCopy","houseReg","edu","bankBook","wpCopy","pinkCopy"];
+const CAMERA = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+FILE_KEYS.forEach(k => {
+  const input = $(k), box = document.createElement("label");
+  box.className = "up"; box.id = "up_" + k; box.htmlFor = k;
+  box.innerHTML = '<span class="thumb"></span><span class="txt"><b></b><small></small></span>';
+  input.classList.add("vh"); input.after(box);
+});
+function paintUploads(){
+  const t = T[state.lang];
+  FILE_KEYS.forEach(k => {
+    const box = $("up_"+k), f = $(k).files && $(k).files[0];
+    const thumb = box.querySelector(".thumb"), b = box.querySelector("b"), small = box.querySelector("small");
+    box.classList.toggle("done", !!(f || state.has[k]));
+    if(f){
+      if(f.type.startsWith("image/")){
+        const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = () => URL.revokeObjectURL(url); img.src = url; thumb.replaceChildren(img);
+      } else thumb.textContent = "PDF";
+      b.textContent = t.upChosen; small.textContent = f.name;
+    } else if(state.has[k]){
+      thumb.textContent = "✓"; b.textContent = t.upHave + " (" + state.has[k] + ")"; small.textContent = t.upMore;
+    } else {
+      thumb.innerHTML = CAMERA; b.textContent = t.upPick; small.textContent = t.upSub;
+    }
+  });
 }
 $("lang_th").onclick = () => { state.lang="th"; applyLang(); };
 $("lang_my").onclick = () => { state.lang="my"; applyLang(); };
@@ -291,19 +380,39 @@ function setBank(v){
 document.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", refresh));
 
 function hasFile(k){ return state.has[k] > 0 || ($(k).files && $(k).files.length > 0); }
+function requiredList(){
+  const thai = isThai(), same = thai && $("sameAddr").checked, filled = id => !!$(id).value.trim();
+  const list = [
+    ["nameEn", filled("nameEn")],
+    thai ? ["idCard", $("idCard").value.length === 13] : ["passport", $("passport").value.trim().length >= 5],
+    ["up_idCopy", hasFile("idCopy")],
+    ["phone", filled("phone")]
+  ];
+  if(thai){
+    list.push(["regAddress", filled("regAddress")], ["up_houseReg", hasFile("houseReg")]);
+    if(!same) list.push(["address", filled("address")]);
+  } else list.push(["address", filled("address")]);
+  list.push(["consent", $("consent").checked]);
+  return list;
+}
 function refresh(){
-  const thai = isThai(), same = thai && $("sameAddr").checked;
-  const addrOk = thai
-    ? $("regAddress").value.trim() && (same || $("address").value.trim())
-    : $("address").value.trim();
-  const idOk = thai ? $("idCard").value.length === 13 : $("passport").value.trim().length >= 5;
+  const t = T[state.lang], list = requiredList(), missing = list.filter(x => !x[1]);
   /* บัญชีธนาคารไม่บังคับ (คนใหม่อาจยังไม่มี) — แต่ถ้ากรอกเลข ต้องครบและเลือกธนาคาร */
   const acc = $("account").value;
-  const bankOk = !acc || (acc.length >= 6 && state.bank);
-  const ok = state.loaded && $("consent").checked && idOk && $("nameEn").value.trim() && $("phone").value.trim() && bankOk
-    && addrOk && hasFile("idCopy") && (!thai || hasFile("houseReg"));
-  $("submit").disabled = !ok;
+  const bankOk = !acc || (acc.length >= 6 && !!state.bank);
+  $("submit").disabled = !(state.loaded && !missing.length && bankOk);
+  const done = list.length - missing.length;
+  $("prog").style.width = Math.round(done / list.length * 100) + "%";
+  $("prog").classList.toggle("full", !missing.length && bankOk);
+  $("todo").textContent = !state.loaded ? t.loading : missing.length ? t.remain.replace("{n}", missing.length) : bankOk ? t.ready : t.bankBad;
+  $("todo").dataset.go = missing.length ? missing[0][0] : bankOk ? "" : (state.bank ? "account" : "banks");
 }
+$("todo").onclick = () => {
+  const id = $("todo").dataset.go; if(!id) return;
+  let el = $(id); if(el.type === "checkbox") el = el.closest("label");
+  el.scrollIntoView({ behavior:"smooth", block:"center" });
+  if(el.focus && el.matches("input:not([type=checkbox]),textarea")) el.focus({ preventScroll:true });
+};
 
 /* ย่อรูป (≤1600px JPEG) → base64 ; PDF ส่งตรงถ้า ≤2MB */
 function readB64(file){
@@ -324,7 +433,7 @@ async function prepFile(file){
   const base = (file.name || "photo").replace(/\.[^.]+$/, "");
   return { filename: base + ".jpg", contentType: "image/jpeg", file: b64 };
 }
-["idCopy","houseReg","edu","bankBook","wpCopy","pinkCopy"].forEach(k => $(k).addEventListener("change", refresh));
+FILE_KEYS.forEach(k => $(k).addEventListener("change", () => { paintUploads(); refresh(); }));
 
 /* ฟิลด์ที่ฟอร์มนี้อ่าน/เขียน (key เดียวกับ workflow) */
 const KEYS = ["title","nameTh","nameEn","nickname","birth","gender","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","emName","emRel","emPhone","account"];
@@ -396,6 +505,9 @@ $("submit").onclick = async () => {
     if(CONFIG.LIFF_ID && window.liff && liff.isInClient && liff.isInClient()) setTimeout(()=>liff.closeWindow(), 1800);
   }catch(e){ $("status").innerHTML = '<span class="bad">'+(e && e.message === "big" ? t.fileBig : t.fail)+'</span>'; refresh(); }
 };
+
+/* เว้นที่ท้ายหน้าตามความสูงแถบปุ่มจริง (ข้อความพม่า/สถานะยาว แถบจะสูงขึ้น) */
+if(window.ResizeObserver) new ResizeObserver(() => { document.body.style.paddingBottom = (document.querySelector(".bar").offsetHeight + 24) + "px"; }).observe(document.querySelector(".bar"));
 
 applyLang();
 initWho().then(loadExisting);
