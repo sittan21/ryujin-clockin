@@ -200,7 +200,7 @@ const T = {
     emName:"ชื่อผู้ติดต่อฉุกเฉิน", emRel:"ความสัมพันธ์", emPhone:"เบอร์ผู้ติดต่อฉุกเฉิน",
     bank:"ธนาคาร", account:"เลขบัญชี",
     hNameEn:"ตามหน้าสมุดบัญชี/พาสปอร์ต (ใช้เป็นชื่อบัญชีรับเงิน)", hIdCard:"พิมพ์เฉพาะตัวเลข", hAddress:"บ้านเลขที่ หมู่ ซอย ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์", hAccount:"พิมพ์เฉพาะตัวเลข (กสิกร = 10 หลัก)",
-    bankNote:"บริษัทจะโอนเงินเดือนเข้าบัญชีนี้ — กรอกให้ถูกต้อง · แนะนำ กสิกรไทย",
+    bankNote:"บริษัทจะโอนเงินเดือนเข้าบัญชีนี้ — กรอกให้ถูกต้อง · แนะนำ กสิกรไทย · ยังไม่มีบัญชี เว้นไว้ก่อนได้ แล้วเปิดลิงก์นี้กลับมาเติมทีหลัง",
     submit:"บันทึกข้อมูล", saving:"⏳ กำลังบันทึก…", okMsg:"✅ บันทึกข้อมูลแล้ว ขอบคุณครับ",
     notFound:"⚠️ ไม่พบข้อมูลพนักงาน — แจ้งผู้จัดการ (ยังไม่ลงทะเบียน LINE)", fail:"❌ บันทึกไม่สำเร็จ ลองใหม่", who:"พนักงาน"
   },
@@ -225,7 +225,7 @@ const T = {
     emName:"အရေးပေါ်ဆက်သွယ်ရန် အမည်", emRel:"တော်စပ်ပုံ", emPhone:"အရေးပေါ် ဖုန်းနံပါတ်",
     bank:"ဘဏ်အမည်", account:"ဘဏ်အကောင့်နံပါတ်",
     hNameEn:"ဘဏ်စာအုပ်/ပတ်စပို့အတိုင်း (လစာအကောင့်အမည်အဖြစ် သုံးမည်)", hIdCard:"ကိန်းဂဏန်းသာ ရိုက်ပါ", hAddress:"အိမ်အမှတ် လမ်း ရပ်ကွက်/ရွာ မြို့နယ် ခရိုင်/ပြည်နယ် စာပို့သင်္ကေတ", hAccount:"ကိန်းဂဏန်းသာ ရိုက်ပါ",
-    bankNote:"ကုမ္ပဏီက လစာကို ဤအကောင့်သို့ လွှဲပေးမည် — မှန်ကန်စွာ ဖြည့်ပါ",
+    bankNote:"ကုမ္ပဏီက လစာကို ဤအကောင့်သို့ လွှဲပေးမည် — မှန်ကန်စွာ ဖြည့်ပါ · ဘဏ်အကောင့် မရှိသေးလျှင် ချန်ထားနိုင်ပါသည်၊ နောက်မှ ဤလင့်ကို ပြန်ဖွင့်၍ ဖြည့်ပါ",
     submit:"သိမ်းဆည်းမည်", saving:"⏳ သိမ်းဆည်းနေသည်…", okMsg:"✅ သိမ်းဆည်းပြီးပါပြီ ကျေးဇူးတင်ပါတယ်",
     notFound:"⚠️ ဝန်ထမ်းအချက်အလက် မတွေ့ပါ — မန်နေဂျာကို အကြောင်းကြားပါ", fail:"❌ သိမ်းဆည်း၍မရပါ ထပ်ကြိုးစားပါ", who:"ဝန်ထမ်း"
   }
@@ -233,7 +233,7 @@ const T = {
 
 const LABEL_IDS = ["nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","wpCopy","pinkCopy","emName","emRel","emPhone","bank","account","consent"];
 /* ช่องบังคับที่ต้องมีดอกจัน (ไฟล์แนบใส่แยกด้านล่าง) */
-const REQUIRED_LABELS = ["nameEn","idCard","passport","phone","address","regAddress","bank","account"];
+const REQUIRED_LABELS = ["nameEn","idCard","passport","phone","address","regAddress"];
 function applyLang(){
   const t = T[state.lang];
   document.documentElement.lang = state.lang === "my" ? "my" : "th";
@@ -243,7 +243,7 @@ function applyLang(){
   $("h_regAddress").textContent = t.hRegAddress;
   $("l_idCopy").textContent = (isThai() ? t.idCopy : t.idCopyF) + (state.has.idCopy ? "" : " *");
   $("l_houseReg").textContent = t.houseReg + (state.has.houseReg ? "" : " *");
-  $("l_bankBook").textContent = t.bankBook + (state.has.bankBook ? "" : " *");
+  $("l_bankBook").textContent = t.bankBook;
   ["idCopy","houseReg","edu","bankBook","wpCopy","pinkCopy"].forEach(k => {
     $("h_"+k).innerHTML = t.hFile + (state.has[k] ? '<div class="got">'+t.haveFile+' ('+state.has[k]+')</div>' : "");
   });
@@ -297,8 +297,11 @@ function refresh(){
     ? $("regAddress").value.trim() && (same || $("address").value.trim())
     : $("address").value.trim();
   const idOk = thai ? $("idCard").value.length === 13 : $("passport").value.trim().length >= 5;
-  const ok = state.loaded && $("consent").checked && idOk && $("nameEn").value.trim() && $("phone").value.trim() && state.bank && $("account").value.length >= 6
-    && addrOk && hasFile("idCopy") && hasFile("bankBook") && (!thai || hasFile("houseReg"));
+  /* บัญชีธนาคารไม่บังคับ (คนใหม่อาจยังไม่มี) — แต่ถ้ากรอกเลข ต้องครบและเลือกธนาคาร */
+  const acc = $("account").value;
+  const bankOk = !acc || (acc.length >= 6 && state.bank);
+  const ok = state.loaded && $("consent").checked && idOk && $("nameEn").value.trim() && $("phone").value.trim() && bankOk
+    && addrOk && hasFile("idCopy") && (!thai || hasFile("houseReg"));
   $("submit").disabled = !ok;
 }
 
