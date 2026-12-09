@@ -100,6 +100,9 @@
 
   <section class="card">
     <h2><i>1</i><span id="t_g1"></span></h2>
+    <label id="l_branch"></label>
+    <select id="branch"><option value=""></option><option value="SS-UDN">อุดรธานี · Udon Thani</option><option value="SS-PKT">ภูเก็ต · Phuket</option><option value="SS-PTY">พัทยา · Pattaya</option><option value="SS-PP">Platinum Pop</option></select>
+    <div class="hint" id="h_branch"></div>
     <label id="l_title"></label>
     <input id="title" placeholder="Mr. / Ms. / นาย / นาง / นางสาว">
     <label id="l_nameTh"></label>
@@ -241,6 +244,7 @@ const T = {
     hFile:"ถ่ายรูปหรือเลือกไฟล์ (รูปภาพ/PDF) · เลือกใหม่จะเพิ่มเป็นไฟล์ใหม่", haveFile:"✅ มีไฟล์ในระบบแล้ว", needFile:"ต้องแนบ",
     fileNote:"แนบรูปให้ชัด เห็นข้อความครบ · ข้อมูลนี้บริษัทเก็บเป็นความลับ ใช้เฉพาะงานบุคคลและเงินเดือน",
     fileBig:"ไฟล์ใหญ่เกินไป (PDF ไม่เกิน 2MB) ลองถ่ายรูปแทน",
+    branch:"สาขาที่ทำงาน", branchPick:"— เลือกสาขา —", hBranch:"เลือกสาขาที่คุณทำงานอยู่ (ต้องเลือก ไม่งั้นลงเวลาไม่ได้)", hBranchLock:"สาขาถูกกำหนดแล้ว · ถ้าต้องการเปลี่ยน แจ้งผู้จัดการ",
     title_:"คำนำหน้า", nameTh:"ชื่อ-นามสกุล (ไทย)", nameEn:"ชื่อ-นามสกุล (อังกฤษ ตามพาสปอร์ต/บัตร)", nickname:"ชื่อเล่น (เรียกที่ร้าน)",
     birth:"วันเกิด", gender:"เพศ", nationality:"สัญชาติ",
     idCard:"เลขบัตรประชาชน (13 หลัก)", passport:"เลขพาสปอร์ต", passportExp:"วันหมดอายุพาสปอร์ต",
@@ -268,6 +272,7 @@ const T = {
     hFile:"ဓာတ်ပုံရိုက်ပါ သို့မဟုတ် ဖိုင်ရွေးပါ (ပုံ/PDF) · အသစ်ရွေးလျှင် ဖိုင်အသစ်အဖြစ် ထပ်တိုးမည်", haveFile:"✅ ဖိုင်ရှိပြီးသား", needFile:"ထည့်ရန်လိုသည်",
     fileNote:"စာသားများ ပြတ်သားစွာမြင်ရအောင် ရိုက်ပါ · ဤအချက်အလက်ကို ကုမ္ပဏီက လျှို့ဝှက်ထားမည်",
     fileBig:"ဖိုင်ကြီးလွန်းသည် (PDF 2MB အောက်) ဓာတ်ပုံရိုက်ပါ",
+    branch:"အလုပ်လုပ်သည့် ဆိုင်ခွဲ", branchPick:"— ဆိုင်ခွဲ ရွေးပါ —", hBranch:"သင်အလုပ်လုပ်နေသည့် ဆိုင်ခွဲကို ရွေးပါ (မရွေးလျှင် အချိန်မှတ်၍ မရပါ)", hBranchLock:"ဆိုင်ခွဲ သတ်မှတ်ပြီးပါပြီ · ပြောင်းလိုလျှင် မန်နေဂျာကို အကြောင်းကြားပါ",
     title_:"Mr. / Ms. (ဦး/ဒေါ်/ကို/မ)", nameTh:"အမည် (ထိုင်း)", nameEn:"အမည် (ပတ်စပို့အတိုင်း အင်္ဂလိပ်လို)", nickname:"နာမည်ပြောင် (ဆိုင်တွင်ခေါ်သည့်အမည်)",
     birth:"မွေးသက္ကရာဇ်", gender:"လိင်", nationality:"နိုင်ငံသား",
     idCard:"မှတ်ပုံတင်နံပါတ် (၁၃ လုံး)", passport:"ပတ်စပို့နံပါတ်", passportExp:"ပတ်စပို့ သက်တမ်းကုန်ရက်",
@@ -282,9 +287,9 @@ const T = {
   }
 };
 
-const LABEL_IDS = ["nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","wpCopy","pinkCopy","emName","emRel","emPhone","bank","account","consent"];
+const LABEL_IDS = ["branch","nameTh","nameEn","nickname","birth","gender","nationality","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","sameAddr","edu","wpCopy","pinkCopy","emName","emRel","emPhone","bank","account","consent"];
 /* ช่องบังคับที่ต้องมีดอกจัน (ไฟล์แนบใส่แยกด้านล่าง) */
-const REQUIRED_LABELS = ["nameEn","idCard","passport","phone","address","regAddress"];
+const REQUIRED_LABELS = ["branch","nameEn","idCard","passport","phone","address","regAddress"];
 function applyLang(){
   const t = T[state.lang];
   document.documentElement.lang = state.lang === "my" ? "my" : "th";
@@ -297,6 +302,8 @@ function applyLang(){
   $("l_bankBook").textContent = t.bankBook;
   paintUploads();
   $("l_title").textContent = t.title_;
+  $("branch").options[0].textContent = t.branchPick;
+  $("h_branch").textContent = $("branch").disabled ? t.hBranchLock : t.hBranch;
   LABEL_IDS.forEach(k => $("l_"+k).textContent = t[k]);
   REQUIRED_LABELS.forEach(k => $("l_"+k).textContent += " *");
   $("h_nameEn").textContent = t.hNameEn; $("h_idCard").textContent = t.hIdCard;
@@ -383,6 +390,7 @@ function hasFile(k){ return state.has[k] > 0 || ($(k).files && $(k).files.length
 function requiredList(){
   const thai = isThai(), same = thai && $("sameAddr").checked, filled = id => !!$(id).value.trim();
   const list = [
+    ["branch", filled("branch")],
     ["nameEn", filled("nameEn")],
     thai ? ["idCard", $("idCard").value.length === 13] : ["passport", $("passport").value.trim().length >= 5],
     ["up_idCopy", hasFile("idCopy")],
@@ -436,7 +444,7 @@ async function prepFile(file){
 FILE_KEYS.forEach(k => $(k).addEventListener("change", () => { paintUploads(); refresh(); }));
 
 /* ฟิลด์ที่ฟอร์มนี้อ่าน/เขียน (key เดียวกับ workflow) */
-const KEYS = ["title","nameTh","nameEn","nickname","birth","gender","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","emName","emRel","emPhone","account"];
+const KEYS = ["branch","title","nameTh","nameEn","nickname","birth","gender","idCard","passport","passportExp","wpNo","wpExp","pink","phone","lineId","email","address","regAddress","emName","emRel","emPhone","account"];
 
 async function callApi(payload){
   const res = await fetch(CONFIG.WEBHOOK_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
@@ -467,6 +475,11 @@ async function loadExisting(){
     if(data && data.ok === false){ $("status").innerHTML = '<span class="bad">'+T[state.lang].notFound+'</span>'; return; }
     const d = (data && data.data) || {};
     KEYS.forEach(k => { if(d[k] !== undefined && d[k] !== null) $(k).value = d[k]; });
+    if(d.branch){
+      /* สาขาเดิมที่ไม่อยู่ในรายการให้เลือก (เช่น HQ) — เพิ่มเป็นตัวเลือกแล้วล็อก */
+      if(![...$("branch").options].some(o => o.value === d.branch)) $("branch").add(new Option(d.branch, d.branch));
+      $("branch").value = d.branch; $("branch").disabled = true;
+    }
     if(d.code){ $("who").innerHTML += " · <b>" + d.code + "</b>"; }
     const nat = (d.nationality || "").trim();
     if(nat === "" || nat === "ไทย"){ $("natSel").value = "ไทย"; }
