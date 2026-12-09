@@ -302,6 +302,13 @@ $("expFile").addEventListener("change", e => {
         body: JSON.stringify({ userId: state.userId, photo: dataUrl }) });
       const d = await res.json().catch(()=>({}));
       if(!res.ok) throw new Error("HTTP "+res.status);
+      if(d.isPos){
+        $("expAmount").value = ""; $("expSave").disabled = true; state.expImageUrl = "";
+        $("expStatus").innerHTML = '<div class="bad" style="font-size:15px;line-height:1.6">⚠️ <b>นี่คือใบสรุปยอดขาย ไม่ใช่ค่าใช้จ่าย</b><br>กรุณาส่งที่แท็บ <b>💰 ยอดขาย</b><br><br>⚠️ <b>ဤသည်မှာ ရောင်းအား စာရွက်ဖြစ်ပါသည်၊ ကုန်ကျစရိတ် မဟုတ်ပါ</b><br>"💰 ရောင်းအား" tab တွင် ပို့ပါ</div><button type="button" id="goSales" style="margin-top:10px;width:100%;padding:14px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#0a7c3f;color:#fff;font-family:inherit">👉 💰 ยอดขาย / ရောင်းအား</button>';
+        $("goSales").onclick = () => { showTab('sales'); window.scrollTo(0,0); };
+        return;
+      }
+      state.expIsPos = false;
       if(d.amount!=null) $("expAmount").value = d.amount;
       if(d.date) $("expDate").value = d.date;
       if(d.imageUrl) state.expImageUrl = d.imageUrl;
@@ -316,6 +323,11 @@ $("expFile").addEventListener("change", e => {
 
 $("expSave").onclick = async () => {
   if($("expAmount").value==='' || $("expNote").value.trim()===''){ $("expStatus").innerHTML='<span class="bad">⚠️ ใส่ยอดเงิน + รายละเอียด ก่อนนะ</span>'; return; }
+  if(/^[0-9,. ฿]+$/.test($("expNote").value.trim()) && !state.expNumConfirmed){
+    state.expNumConfirmed = true;
+    $("expStatus").innerHTML = '<span class="bad" style="font-size:15px;line-height:1.6">⚠️ รายละเอียดเป็นตัวเลขอย่างเดียว — ถ้าเป็น <b>ยอดขาย</b> ให้ไปแท็บ 💰 ยอดขาย<br>ถ้าเป็นค่าใช้จ่ายจริง พิมพ์ว่าจ่ายอะไร แล้วกดบันทึกอีกครั้ง<br>⚠️ အသေးစိတ်တွင် ဂဏန်းသာ ပါနေသည် — <b>ရောင်းအား</b> ဖြစ်လျှင် "💰 ရောင်းအား" tab တွင်ပို့ပါ</span>';
+    return;
+  }
   $("expSave").disabled = true;
   $("expStatus").innerHTML = '<span class="wait">⏳ กำลังบันทึก…</span>';
   const payload = {
