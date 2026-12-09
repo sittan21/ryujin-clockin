@@ -254,6 +254,11 @@ async function submit(type) {
       state.sending = false; refreshButtons(); return;
     }
     $("status").innerHTML = '<span class="ok">✅ บันทึก' + (type==="in"?"เข้างาน":"เลิกงาน") + 'แล้ว!' + mm("သိမ်းပြီးပါပြီ") + '</span>';
+    if (data.notified === false) {
+      /* บันทึกแล้ว แต่ส่งการ์ดยืนยันทาง LINE ไม่ได้ (เช่น โควตาข้อความเต็ม) — ไม่ปิดหน้าอัตโนมัติ ให้อ่านก่อน */
+      $("status").innerHTML += '<br><span class="wait">ℹ️ บันทึกเวลาแล้ว แต่ระบบส่งการ์ดยืนยันทาง LINE ไม่ได้ตอนนี้ ไม่ต้องกดซ้ำ' + mm("မှတ်တမ်းတင်ပြီးပါပြီ၊ သို့သော် အတည်ပြုကတ်ကို LINE မှ မပို့နိုင်သေးပါ — ထပ်မနှိပ်ပါနှင့်") + '</span>';
+      return;
+    }
     if (window.liff && liff.isInClient && liff.isInClient()) setTimeout(() => liff.closeWindow(), 1800);
   } catch (e) {
     if (timer) clearTimeout(timer);
