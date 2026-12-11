@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>เช็คเวลา — Ryujin</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0 auto; font-family: -apple-system, "Segoe UI", "Sarabun", sans-serif;
+    background: #f2f3f5; color: #1a1a1a; padding: 16px; max-width: 520px; }
+  h1 { font-size: 20px; text-align: center; margin: 8px 0 2px; }
+  #sub { text-align: center; font-size: 14px; color: #666; margin-bottom: 12px; min-height: 18px; }
+  .mm { display: block; font-family: "Noto Sans Myanmar", sans-serif; font-weight: 500; font-size: 12px; opacity: .8; margin-top: 1px; }
+  .card { background: #fff; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 16px; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #eee; font-size: 14px; }
+  .row:first-of-type { border-top: none; }
+  .row.me { background: #fff8e1; margin: 0 -14px; padding: 8px 14px; }
+  .nm { flex: 1.3; font-weight: 600; }
+  .tm { flex: 1; color: #333; }
+  .tm small { color: #999; display: block; font-size: 11px; }
+  .chips { flex: 1.4; text-align: right; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin: 1px 0 1px 3px; }
+  .c-ok { background: #e6f6ec; color: #1e8e4a; } .c-late { background: #fdeedc; color: #d96a00; }
+  .c-out { background: #fde3e1; color: #c0392b; } .c-off { background: #eee; color: #777; } .c-wait { background: #f4f4f4; color: #999; }
+  .sum { display: flex; gap: 8px; margin-bottom: 8px; }
+  .sum div { flex: 1; background: #f6f7f9; border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; color: #666; }
+  .sum b { display: block; font-size: 20px; color: #1a1a1a; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 6px 4px; border-top: 1px solid #eee; text-align: left; }
+  th { color: #888; font-weight: 600; font-size: 12px; border-top: none; }
+  .actions { display: flex; gap: 10px; margin-top: 4px; }
+  .btn { flex: 1; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 700; font-family: inherit;
+    background: #34495e; color: #fff; text-decoration: none; text-align: center; }
+  .btn.alt { background: #fff; color: #333; border: 1px solid #ccc; }
+  .bad { color: #c0392b; } .wait { color: #e67e22; }
+  #msg { text-align: center; font-size: 15px; font-weight: 600; margin: 20px 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1>📋 เช็คเวลา<span class="mm">အချိန်စာရင်း ကြည့်ရန်</span></h1>
+  <div id="sub">กำลังโหลด…</div>
+  <div id="msg"></div>
+  <div id="out"></div>
+  <div class="actions">
+    <button class="btn alt" id="reload">🔄 รีเฟรช<span class="mm">ပြန်ဖွင့်ပါ</span></button>
+    <a class="btn" href="../">⏱️ ไปลงเวลา<span class="mm">အချိန်မှတ်ရန်</span></a>
+  </div>
+
+<script>
+const CONFIG = {
+  LIFF_ID: "2010363505-SKKkDoTf",
+  API_URL: "https://sittan.app.n8n.cloud/webhook/attendance-view"
+};
+const $ = id => document.getElementById(id);
+const mm = s => '<span class="mm">' + s + '</span>';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let userId = "";
+
+async function getUserId() {
+  if (!CONFIG.LIFF_ID) return "TEST";
+  await liff.init({ liffId: CONFIG.LIFF_ID });
+  if (!liff.isLoggedIn()) { liff.login(); return ""; }
+  for (let i = 0; i < 3; i++) {
+    try { const p = await liff.getProfile(); if (p && p.userId) return p.userId; } catch (e) { await new Promise(r => setTimeout(r, 800)); }
+  }
+  try { const c = liff.getContext(); if (c && c.userId) return c.userId; } catch (e) {}
+  try { const t = liff.getDecodedIDToken(); if (t && t.sub) return t.sub; } catch (e) {}
+  return "";
+}
+
+function chipsFor(t, off) {
+  if (!t || !t.inT) return off ? '<span class="chip c-off">วันหยุด</span>' : '<span class="chip c-wait">ยังไม่เข้า</span>';
+  let h = '';
+  h += t.late > 0 ? '<span class="chip c-late">สาย ' + t.late + ' น.</span>' : '<span class="chip c-ok">ตรงเวลา</span>';
+  if (t.outRadius) h += '<span class="chip c-out">นอกรัศมี</span>';
+  if (t.earlyOut > 0) h += '<span class="chip c-late">ออกก่อน ' + t.earlyOut + ' น.</span>';
+  return h;
+}
+
+function render(d) {
+  const thDate = new Date(d.today + "T00:00:00").toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" });
+  $("sub").innerHTML = "สวัสดี <b>" + esc(d.name) + "</b> · วันนี้ " + esc(thDate);
+  let h = '';
+  for (const b of d.branches) {
+    const came = b.staff.filter(s => s.today && s.today.inT).length;
+    const due = b.staff.filter(s => !s.off).length;
+    h += '<div class="card"><h2>🏪 ' + esc(b.name) + ' <span style="font-weight:500;color:#888;font-size:13px">· มาแล้ว ' + came + '/' + due + ' คน</span>' + mm("ယနေ့ ရောက်ပြီး " + came + "/" + due) + '</h2>';
+    if (!b.staff.length) h += '<div style="color:#999;font-size:13px">ยังไม่มีพนักงานในสาขานี้</div>';
+    for (const s of b.staff) {
+      const t = s.today || {};
+      h += '<div class="row' + (s.me ? ' me' : '') + '"><div class="nm">' + (s.me ? '⭐ ' : '') + esc(s.name) + '</div>'
+        + '<div class="tm">' + (t.inT || '–') + ' → ' + (t.outT || '–') + '<small>เข้า → ออก</small></div>'
+        + '<div class="chips">' + chipsFor(s.today, s.off) + '</div></div>';
+    }
+    h += '</div>';
+  }
+  if (!d.isDirector || (d.mine && d.mine.days.length)) {
+    const m = d.mine || { days: [] };
+    h += '<div class="card"><h2>🗓️ ของฉันเดือนนี้' + mm("ဒီလ ကျွန်ုပ်၏ မှတ်တမ်း") + '</h2>'
+      + '<div class="sum"><div><b>' + m.worked + '</b>วันที่มา</div><div><b>' + m.lateCount + '</b>ครั้งที่สาย</div><div><b>' + m.lateMin + '</b>นาทีสายรวม</div></div>';
+    if (m.days.length) {
+      h += '<table><tr><th>วันที่</th><th>เข้า</th><th>ออก</th><th></th></tr>';
+      for (const r of m.days) {
+        const dd = new Date(r.date + "T00:00:00").toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short" });
+        h += '<tr><td>' + esc(dd) + '</td><td>' + (r.inT || '<span class="bad">ไม่ได้สแกน</span>') + '</td><td>' + (r.outT || '<span class="wait">ไม่ได้สแกน</span>') + '</td><td style="text-align:right">'
+          + (r.late > 0 ? '<span class="chip c-late">สาย ' + r.late + '</span>' : '') + (r.outRadius ? '<span class="chip c-out">นอกรัศมี</span>' : '') + '</td></tr>';
+      }
+      h += '</table>';
+    } else {
+      h += '<div style="color:#999;font-size:13px">ยังไม่มีการลงเวลาเดือนนี้</div>';
+    }
+    h += '</div>';
+  }
+  $("out").innerHTML = h;
+}
+
+async function load() {
+  $("msg").innerHTML = '<span class="wait">⏳ กำลังโหลด…' + mm("ဖွင့်နေသည်…") + '</span>';
+  try {
+    if (!userId) userId = await getUserId();
+    if (!userId) { $("msg").innerHTML = '<span class="bad">❌ อ่านบัญชี LINE ไม่ได้ — ปิดหน้านี้แล้วเปิดใหม่' + mm("LINE အကောင့် မဖတ်နိုင်ပါ — ပိတ်ပြီး ပြန်ဖွင့်ပါ") + '</span>'; return; }
+    const res = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: userId }) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    if (d.ok === false) { $("msg").innerHTML = '<span class="bad">❌ ' + esc(d.message) + '</span>'; return; }
+    $("msg").innerHTML = "";
+    render(d);
+  } catch (e) {
+    $("msg").innerHTML = '<span class="bad">❌ โหลดไม่สำเร็จ — กดรีเฟรช' + mm("မဖွင့်နိုင်ပါ — ပြန်ဖွင့်ပါ") + '</span>';
+  }
+}
+$("reload").onclick = load;
+load();
+</script>
+</body>
+</html>

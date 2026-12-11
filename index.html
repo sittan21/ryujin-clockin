@@ -263,12 +263,8 @@ async function submit(type) {
       else if (data.earlyOut > 0) lines.push('⏪ ออกก่อนเวลา ' + data.earlyOut + ' นาที');
       $("status").innerHTML += '<div style="font-weight:500;font-size:14px;margin-top:6px;color:#333">' + lines.join('<br>') + '</div>';
     })();
-    if (data.notified === false) {
-      /* บันทึกแล้ว แต่ส่งการ์ดยืนยันทาง LINE ไม่ได้ (เช่น โควตาข้อความเต็ม) — ไม่ปิดหน้าอัตโนมัติ ให้อ่านก่อน */
-      $("status").innerHTML += '<br><span class="wait">ℹ️ บันทึกเวลาแล้ว แต่ระบบส่งการ์ดยืนยันทาง LINE ไม่ได้ตอนนี้ ไม่ต้องกดซ้ำ' + mm("မှတ်တမ်းတင်ပြီးပါပြီ၊ သို့သော် အတည်ပြုကတ်ကို LINE မှ မပို့နိုင်သေးပါ — ထပ်မနှိပ်ပါနှင့်") + '</span>';
-      return;
-    }
-    if (window.liff && liff.isInClient && liff.isInClient()) setTimeout(() => liff.closeWindow(), 1800);
+    /* ไม่ส่งการ์ดยืนยันทาง LINE แล้ว (ประหยัดโควตาข้อความ) — ผลอยู่บนหน้านี้ ไม่ปิดหน้าอัตโนมัติ + ลิงก์ไปหน้าเช็คเวลา */
+    $("status").innerHTML += '<a href="check/" style="display:block;margin-top:12px;padding:12px;border-radius:12px;background:#34495e;color:#fff;text-decoration:none;font-weight:700">📋 ดูเวลาทั้งสาขา' + mm("အချိန်စာရင်း ကြည့်ရန်") + '</a>';
   } catch (e) {
     if (timer) clearTimeout(timer);
     const slow = e && e.name === "AbortError";
