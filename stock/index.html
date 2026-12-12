@@ -62,6 +62,18 @@
   .qty input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(47,102,144,.2); }
   .item.has .qty input { border-color:var(--acc); color:var(--acc); }
   .qty .u { width:36px; font-size:12px; color:var(--mute); }
+  /* ทางลัด: เบิกเหมือนครั้งก่อน / สลับรอบนับ / ดูทั้งหมด */
+  #tools:not(:empty) { margin-top:12px; }
+  .repeat { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:12px 14px; border:1.5px dashed var(--acc); border-radius:14px; background:#fff; text-align:left; cursor:pointer; color:var(--ink); }
+  .repeat i { flex:none; width:40px; height:40px; border-radius:11px; background:var(--acc); color:#fff; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:20px; }
+  .repeat b { display:block; font-size:15px; font-weight:600; color:var(--acc); }
+  .repeat small { display:block; font-size:12px; font-weight:300; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .repeat span { min-width:0; flex:1; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px; }
+  .seg button { min-height:50px; border:0; border-radius:11px; background:transparent; font-size:14px; font-weight:500; color:var(--mute); cursor:pointer; line-height:1.25; }
+  .seg button small { display:block; font-size:11px; font-weight:300; }
+  .seg button.on { background:var(--acc); color:#fff; font-weight:600; }
+  .more { display:block; width:100%; min-height:50px; margin-top:14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; font-size:14.5px; font-weight:500; color:var(--navy); cursor:pointer; }
   .empty { text-align:center; color:var(--mute); padding:28px 16px; font-size:14px; font-weight:300; }
 
   .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.97); border-top:1px solid var(--line); padding:10px 0 calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(23,59,99,.08); }
@@ -103,6 +115,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="ค้นหา เช่น แซลมอน / ข้าว">
   </div>
+  <div id="tools"></div>
   <div id="msg"></div>
   <div id="list"></div>
 </main>
@@ -128,24 +141,45 @@ const DEMO = /[?&]demo=1/.test(location.search);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPES = {
-  use:   { label: 'เบิกใช้', btn: '', hint: '📤 <b>เบิกของออกจากสต็อกไปใช้</b> — ใส่จำนวนที่หยิบออกจริง (แซลมอนชั่งเป็น กก.) · บันทึกทุกครั้งที่เบิก' },
-  waste: { label: 'ของเสีย/ทิ้ง', btn: 'waste', hint: '🗑️ <b>ของเสีย/หมดอายุ/ตกพื้น</b> — ใส่จำนวนที่ทิ้ง + เขียนเหตุผลในหมายเหตุ' },
-  count: { label: 'นับสต็อก', btn: 'count', hint: '🔢 <b>นับของที่เหลือจริงในร้าน</b> — นับเฉพาะรายการที่นับได้ ไม่ต้องครบทุกตัว · รายการที่ไม่ใส่ = ไม่ได้นับ' }
+  use:   { label: 'เบิกใช้', btn: '', hint: '📤 <b>เบิกของไปใช้</b> — กด + หรือพิมพ์จำนวน · แซลมอนพิมพ์น้ำหนักที่ชั่ง (กก.)' },
+  waste: { label: 'ของเสีย/ทิ้ง', btn: 'waste', hint: '🗑️ <b>ของเสีย/หมดอายุ/ตกพื้น</b> — ใส่จำนวนที่ทิ้ง + เขียนเหตุผลตอนยืนยัน' },
+  count: { label: 'นับสต็อก', btn: 'count', hint: '' }
 };
-let tab = 'use', items = [], qty = { use: {}, waste: {}, count: {} }, userId = '', me = {};
+const COUNT_HINT = {
+  daily: '📅 <b>นับประจำวัน (ตอนปิดร้าน)</b> — ชั่ง/นับของที่เหลือจริง แล้วพิมพ์ตัวเลข',
+  weekly: '🗓️ <b>นับประจำสัปดาห์</b> — นับของจริงในตู้แช่/ชั้นของ · ไม่ต้องครบในครั้งเดียว รายการที่ไม่ใส่ = ไม่ได้นับ'
+};
+let tab = 'use', items = [], qty = { use: {}, waste: {}, count: {} }, userId = '', me = {}, showAll = false, cmode = 'daily';
 
-function step(u) { return (u === 'กก.') ? 0.1 : 1; }
+function step(u) { return (u === 'กก.') ? 0.5 : 1; }
 function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+function has(v) { return v != null && v !== ''; }
+function byLoc(list) { const m = {}, out = []; for (const it of list) (m[it.loc] = m[it.loc] || []).push(it); for (const k of Object.keys(m)) out.push({ title: k, list: m[k] }); return out; }
+function ago(iso) { try { return new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); } catch (e) { return ''; } }
 
 function render() {
-  $('hint').innerHTML = TYPES[tab].hint;
+  const isCount = tab === 'count';
+  $('hint').innerHTML = isCount ? COUNT_HINT[cmode] : TYPES[tab].hint;
+  let tools = '';
+  if (isCount) tools = '<div class="seg"><button data-cm="daily"' + (cmode === 'daily' ? ' class="on"' : '') + '>📅 นับประจำวัน<small>แซลมอน · ทุกวัน</small></button>' +
+    '<button data-cm="weekly"' + (cmode === 'weekly' ? ' class="on"' : '') + '>🗓️ นับประจำสัปดาห์<small>ของทุกอย่าง</small></button></div>';
+  else if (tab === 'use' && me.last && me.last.items && me.last.items.length) {
+    const nm = me.last.items.map(x => { const it = items.find(i => i.id === x.id); return it ? it.name + ' ' + fmt(x.qty) + ' ' + it.unit : ''; }).filter(Boolean);
+    if (nm.length) tools = '<button class="repeat" id="repeat"><i>↺</i><span><b>เบิกเหมือนครั้งก่อน (' + nm.length + ' รายการ)</b><small>' + esc(ago(me.last.when)) + ' · ' + esc(nm.join(', ')) + '</small></span></button>';
+  }
+  $('tools').innerHTML = tools;
   const q = $('q').value.trim().toLowerCase();
-  const show = items.filter(it => !q || (it.name + ' ' + (it.alias || '')).toLowerCase().includes(q));
-  const groups = [];
-  if (!q) { const st = show.filter(it => it.star); if (st.length) groups.push({ title: '⭐ ของแพง / จับตา', star: true, list: st }); }
-  const byLoc = {};
-  for (const it of show) { if (!q && it.star) continue; (byLoc[it.loc] = byLoc[it.loc] || []).push(it); }
-  for (const k of Object.keys(byLoc)) groups.push({ title: k, list: byLoc[k] });
+  const Q0 = qty[tab];
+  let groups = [], rest = 0;
+  if (q) groups = byLoc(items.filter(it => (it.name + ' ' + (it.alias || '')).toLowerCase().includes(q)));
+  else if (isCount) groups = cmode === 'daily' ? [{ title: '📅 นับทุกวัน', list: items.filter(it => it.daily) }] : byLoc(items);
+  else {
+    const fav = items.filter(it => it.daily || it.star || it.freq > 0).sort((a, b) => (b.daily - a.daily) || ((b.freq || 0) - (a.freq || 0)) || (a.o - b.o));
+    const others = items.filter(it => fav.indexOf(it) === -1);
+    groups.push({ title: '⭐ เบิกบ่อย / ของแพง', star: true, list: fav });
+    if (showAll) groups = groups.concat(byLoc(others));
+    else { const sel = others.filter(it => has(Q0[it.id])); if (sel.length) groups.push({ title: '✅ ที่เลือกไว้', list: sel }); rest = others.length - sel.length; }
+  }
   const Q = qty[tab];
   $('list').innerHTML = groups.length ? groups.map(g => {
     const n = g.list.filter(it => Q[it.id] > 0 || (tab === 'count' && Q[it.id] === 0)).length;
@@ -160,6 +194,8 @@ function render() {
           '<button data-d="1">+</button><span class="u">' + esc(it.unit) + '</span></div></div>';
       }).join('') + '</div>';
   }).join('') : '<div class="empty">ไม่พบรายการ</div>';
+  if (rest > 0) $('list').innerHTML += '<button class="more" id="more">ดูรายการทั้งหมด (+' + rest + ') ▾<span class="mm">အားလုံးကြည့်ရန်</span></button>';
+  else if (showAll && !q && tab !== 'count') $('list').innerHTML += '<button class="more" id="more">ย่อรายการ ▴</button>';
   updateBar();
 }
 
@@ -191,6 +227,14 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); tab = t.dataset.t; document.body.dataset.t = tab; $('msg').innerHTML = ''; render();
 });
 $('q').oninput = render;
+document.addEventListener('click', e => {
+  const t = e.target.closest('#more, #repeat, [data-cm]'); if (!t) return;
+  if (t.id === 'more') { showAll = !showAll; render(); }
+  else if (t.id === 'repeat') {
+    qty.use = {}; for (const x of me.last.items) if (items.find(i => i.id === x.id)) qty.use[x.id] = x.qty;
+    render(); $('msg').innerHTML = '<span class="ok">↺ เติมจำนวนครั้งก่อนให้แล้ว — แก้ได้ก่อนกดส่ง</span>';
+  } else { cmode = t.dataset.cm; render(); }
+});
 
 $('go').onclick = () => {
   const p = picked();
@@ -215,7 +259,7 @@ $('sh-ok').onclick = async () => {
       clearTimeout(to);
     }
     $('sheet').classList.remove('on');
-    if (r.ok) { qty[tab] = {}; $('note').value = ''; $('msg').innerHTML = '<span class="ok">✅ ' + esc(r.message || 'บันทึกแล้ว') + '</span>'; render(); window.scrollTo(0, 0); }
+    if (r.ok) { if (tab === 'use') me.last = { when: new Date().toISOString(), items: body.items }; showAll = false; qty[tab] = {}; $('note').value = ''; $('msg').innerHTML = '<span class="ok">✅ ' + esc(r.message || 'บันทึกแล้ว') + '</span>'; render(); window.scrollTo(0, 0); }
     else $('msg').innerHTML = '<span class="bad">❌ ' + esc(r.message || 'บันทึกไม่สำเร็จ') + '</span>';
   } catch (err) {
     $('sheet').classList.remove('on'); $('msg').innerHTML = '<span class="bad">❌ ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (เน็ต?)</span>';
@@ -225,7 +269,7 @@ $('sh-ok').onclick = async () => {
 
 async function load() {
   try {
-    if (DEMO) { const r = await (await fetch('demo-items.json')).json(); items = r.items; me = { name: 'มิ้น', branch: 'ริวจิน อุดร' }; }
+    if (DEMO) { const r = await (await fetch('demo-items.json')).json(); items = r.items; me = r.me || { name: 'มิ้น', branch: 'ริวจิน อุดร' }; }
     else {
       await liff.init({ liffId: CONFIG.LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return; }
@@ -236,6 +280,7 @@ async function load() {
       if (!r.ok) { $('sub').textContent = ''; $('msg').innerHTML = '<span class="bad">' + esc(r.message || 'โหลดไม่สำเร็จ') + '</span>'; return; }
       items = r.items; me = r.me || {};
     }
+    items.forEach((it, i) => { it.o = i; it.daily = !!it.daily; it.freq = Number(it.freq || 0); });
     $('sub').textContent = (me.name ? me.name + ' · ' : '') + (me.branch || '');
     render();
   } catch (e) { $('sub').textContent = ''; $('msg').innerHTML = '<span class="bad">โหลดไม่สำเร็จ — ปิดแล้วเปิดใหม่</span>'; }
