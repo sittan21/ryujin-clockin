@@ -29,6 +29,8 @@
   .tabs { display:flex; gap:6px; margin-bottom:14px; }
   .tab { flex:1; padding:10px 4px; border:2px solid #ddd; border-radius:12px; background:#fff; font-size:14px; font-weight:700; font-family:inherit; color:#888; cursor:pointer; }
   .tab.on { border-color:#0a7c3f; background:#eafaf9; color:#0a7c3f; }
+  .tabs .tab { font-size:13px; padding:10px 2px; }
+  .tab-stock { border-color:#e67e22; color:#e67e22; }
 </style>
 </head>
 <body>
@@ -39,6 +41,7 @@
     <button id="tabSales" class="tab on">💰 ยอดขาย</button>
     <button id="tabBill" class="tab">🧾 บิล</button>
     <button id="tabExpense" class="tab">💸 ค่าใช้จ่าย</button>
+    <button id="tabStock" class="tab tab-stock">📦 เบิกของ</button>
   </div>
 
   <div id="billTab" style="display:none;">
@@ -141,6 +144,8 @@ function showTab(which){
 $("tabSales").onclick = () => showTab('sales');
 $("tabBill").onclick = () => showTab('bill');
 $("tabExpense").onclick = () => showTab('expense');
+/* 📦 เบิกของ/ของเสีย/นับสต็อก — เปิดหน้า stock (LIFF ลงเวลา SKKkDoTf + path /stock/) */
+$("tabStock").onclick = () => { location.href = "https://liff.line.me/2010363505-SKKkDoTf/stock/"; };
 
 async function initWho(){
   if(!CONFIG.LIFF_ID){ $("who").innerHTML="🧪 โหมดทดสอบ (ยังไม่ตั้ง LIFF)"; state.userId="TEST"; return; }
