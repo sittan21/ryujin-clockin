@@ -5,77 +5,118 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>เบิกของ / นับสต็อก — Ryujin</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600&display=swap');
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0 auto; font-family: -apple-system, "Segoe UI", "Sarabun", sans-serif;
-    background: #f2f3f5; color: #1a1a1a; padding: 12px 12px 96px; max-width: 520px; }
-  h1 { font-size: 20px; text-align: center; margin: 6px 0 2px; }
-  #sub { text-align: center; font-size: 13px; color: #666; margin-bottom: 10px; min-height: 18px; }
-  .mm { display: block; font-family: "Noto Sans Myanmar", sans-serif; font-weight: 500; font-size: 11px; opacity: .8; margin-top: 1px; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-  .tab { flex: 1; border: 2px solid transparent; border-radius: 12px; padding: 8px 4px; background: #fff; font: inherit;
-    font-size: 14px; font-weight: 700; color: #555; text-align: center; }
-  .tab[data-t="use"].on { border-color: #e67e22; color: #e67e22; background: #fff6ec; }
-  .tab[data-t="waste"].on { border-color: #c0392b; color: #c0392b; background: #fdeeed; }
-  .tab[data-t="count"].on { border-color: #2c7be5; color: #2c7be5; background: #eef4fd; }
-  #hint { font-size: 12.5px; color: #555; background: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.45; }
-  #q { width: 100%; border: 1px solid #ddd; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; margin-bottom: 10px; background: #fff; }
-  .grp { background: #fff; border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
-  .grp > h2 { font-size: 15px; margin: 0; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
-  .grp > h2 small { font-weight: 600; color: #e67e22; font-size: 12px; }
-  .grp.star > h2 { background: #fff8e1; }
-  .item { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 14px; border-top: 1px solid #f0f0f0; }
-  .item.has { background: #fffdf5; }
-  .nm { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
-  .nm small { display: block; font-weight: 400; color: #999; font-size: 11.5px; }
-  .qty { display: flex; align-items: center; gap: 4px; }
-  .qty button { width: 34px; height: 34px; border-radius: 10px; border: none; background: #eef0f3; font-size: 20px; font-weight: 700; color: #333; }
-  .qty input { width: 58px; height: 34px; text-align: center; border: 1px solid #ddd; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 700; }
-  .qty .u { width: 38px; font-size: 12px; color: #777; }
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(242,243,245,.96);
-    box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
-  .bar .btn { display: block; max-width: 496px; margin: 0 auto; width: 100%; }
-  .btn { border: none; border-radius: 14px; padding: 13px; font-size: 16px; font-weight: 700; font-family: inherit; color: #fff; background: #e67e22; }
-  .btn:disabled { background: #bbb; }
-  .btn.waste { background: #c0392b; } .btn.count { background: #2c7be5; }
-  .btn.alt { background: #fff; color: #333; border: 1px solid #ccc; }
-  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; z-index: 9; }
-  .sheet.on { display: flex; }
-  .sheet .box { background: #fff; width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 85vh; overflow: auto; }
-  .sheet h3 { margin: 0 0 10px; font-size: 17px; }
-  .sheet table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 10px; }
-  .sheet td { padding: 7px 4px; border-top: 1px solid #eee; } .sheet td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
-  .sheet textarea { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; min-height: 52px; margin-bottom: 10px; }
-  .sheet .actions { display: flex; gap: 8px; } .sheet .actions .btn { flex: 1; }
-  #msg { text-align: center; font-size: 15px; font-weight: 600; margin: 16px 0; line-height: 1.5; }
-  .ok { color: #1e8e4a; } .bad { color: #c0392b; }
-  .empty { text-align: center; color: #999; padding: 16px; font-size: 14px; }
+  /* ธีมเดียวกับหน้า "ข้อมูลพนักงาน" (/profile/) */
+  :root{ color-scheme:light; --navy:#173B63; --blue:#2F6690; --pale:#EAF2F8; --bg:#F4F7FB; --ink:#1F2937; --mute:#64748B; --line:#D8E1EA; --soft:#F5F9FC; --ok:#16805D; --bad:#B42318; --gold:#B7791F; --goldbg:#FDF6E7;
+    --acc:var(--navy); --accbg:var(--pale); }
+  body[data-t=waste]{ --acc:var(--bad); --accbg:#FDEEEC; }
+  body[data-t=count]{ --acc:var(--ok); --accbg:#E8F5EF; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Kanit","Noto Sans Myanmar",-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding-bottom:110px; }
+  .wrap { max-width:600px; margin:0 auto; padding:0 16px; }
+  button { font-family:inherit; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .mm { display:block; font-family:"Noto Sans Myanmar",sans-serif; font-weight:400; font-size:11px; line-height:1.6; opacity:.85; }
+
+  header { background:linear-gradient(160deg,var(--navy) 0%,#1F4B78 100%); color:#fff; padding:16px 0 50px; }
+  header small.brand { display:block; font-size:11px; letter-spacing:.14em; font-weight:500; color:#C9DAEA; }
+  h1 { font-size:23px; font-weight:600; margin:14px 0 0; line-height:1.3; }
+  h1 .mm { font-size:12.5px; color:#C9DAEA; opacity:1; }
+  #sub { font-size:13px; font-weight:300; color:#C9DAEA; min-height:20px; margin-top:6px; }
+
+  .tabs { display:flex; gap:4px; background:rgba(255,255,255,.14); border-radius:16px; padding:4px; margin-top:14px; }
+  .tab { flex:1; min-height:56px; border:0; border-radius:12px; background:transparent; color:#fff; font-size:14.5px; font-weight:500; padding:6px 2px; cursor:pointer; line-height:1.25; }
+  .tab .mm { font-size:10.5px; }
+  .tab.on { background:#fff; color:var(--acc); font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+
+  main.wrap { position:relative; margin-top:-32px; }
+  #hint { background:#fff; border:1px solid var(--line); border-left:4px solid var(--acc); border-radius:14px; padding:12px 14px; font-size:13px; font-weight:300; line-height:1.55; box-shadow:0 6px 18px rgba(23,59,99,.10); }
+  #hint b { font-weight:500; color:var(--acc); }
+  .search { position:relative; margin-top:12px; }
+  #q { width:100%; min-height:48px; padding:11px 14px 11px 42px; border:1px solid var(--line); border-radius:12px; font:400 16px "Kanit","Noto Sans Myanmar",sans-serif; color:var(--ink); background:#fff; outline:none; -webkit-appearance:none; }
+  #q:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(47,102,144,.2); }
+  .search svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:var(--mute); }
+
+  #msg:not(:empty) { text-align:center; font-size:14.5px; font-weight:500; margin-top:12px; padding:12px 14px; border-radius:12px; line-height:1.5; background:#fff; border:1px solid var(--line); }
+  #msg .ok { color:var(--ok); } #msg .bad { color:var(--bad); }
+
+  .grp { background:#fff; border:1px solid var(--line); border-radius:16px; margin-top:14px; overflow:hidden; box-shadow:0 2px 8px rgba(23,59,99,.05); }
+  .grp > h2 { display:flex; align-items:center; gap:11px; margin:0; padding:13px 14px 10px; font-size:15.5px; font-weight:600; color:var(--navy); }
+  .grp > h2 i { flex:none; width:32px; height:32px; border-radius:9px; background:var(--pale); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:17px; }
+  .grp > h2 span { flex:1; min-width:0; }
+  .grp > h2 small { flex:none; font-size:12px; font-weight:500; color:#fff; background:var(--acc); border-radius:999px; padding:2px 10px; }
+  .grp.star { border-color:#EED9A8; }
+  .grp.star > h2 { background:var(--goldbg); color:#7A4E0E; }
+  .grp.star > h2 i { background:#FBE7BC; }
+
+  .item { display:flex; align-items:center; gap:8px; padding:10px 12px 10px 14px; border-top:1px solid #EEF2F6; transition:background .15s; }
+  .item.has { background:var(--accbg); }
+  .nm { flex:1; min-width:0; font-size:14.5px; font-weight:500; line-height:1.3; }
+  .nm small { display:block; font-weight:300; color:var(--mute); font-size:12px; }
+  .qty { display:flex; align-items:center; gap:5px; }
+  .qty button { width:38px; height:38px; border-radius:11px; border:1px solid var(--line); background:var(--soft); font-size:20px; font-weight:500; color:var(--navy); cursor:pointer; padding:0; }
+  .qty button[data-d="1"] { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .qty input { width:60px; height:38px; text-align:center; border:1px solid var(--line); border-radius:11px; font:600 16px "Kanit",sans-serif; color:var(--ink); background:#fff; outline:none; }
+  .qty input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(47,102,144,.2); }
+  .item.has .qty input { border-color:var(--acc); color:var(--acc); }
+  .qty .u { width:36px; font-size:12px; color:var(--mute); }
+  .empty { text-align:center; color:var(--mute); padding:28px 16px; font-size:14px; font-weight:300; }
+
+  .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.97); border-top:1px solid var(--line); padding:10px 0 calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(23,59,99,.08); }
+  .btn { width:100%; min-height:50px; border:0; border-radius:13px; padding:10px 12px; font:600 16px "Kanit","Noto Sans Myanmar",sans-serif; background:var(--navy); color:#fff; cursor:pointer; }
+  .btn.waste { background:var(--bad); } .btn.count { background:var(--ok); }
+  .btn:disabled { background:var(--line); color:#52627A; cursor:default; }
+  .btn.alt { background:#fff; color:var(--navy); border:1.5px solid var(--line); }
+  .btn .mm { font-size:11px; }
+
+  .sheet { position:fixed; inset:0; background:rgba(15,32,54,.5); display:none; align-items:flex-end; justify-content:center; z-index:9; }
+  .sheet.on { display:flex; }
+  .sheet .box { background:#fff; width:100%; max-width:600px; border-radius:22px 22px 0 0; padding:8px 16px calc(16px + env(safe-area-inset-bottom)); max-height:88vh; overflow:auto; }
+  .sheet .box::before { content:""; display:block; width:40px; height:4px; border-radius:9px; background:var(--line); margin:0 auto 12px; }
+  .sheet h3 { margin:0 0 10px; font-size:17px; font-weight:600; color:var(--acc); }
+  .sheet table { width:100%; border-collapse:collapse; font-size:14px; margin-bottom:12px; }
+  .sheet td { padding:9px 4px; border-top:1px solid #EEF2F6; } .sheet td:last-child { text-align:right; font-weight:600; white-space:nowrap; color:var(--acc); }
+  .sheet textarea { width:100%; min-height:64px; border:1px solid var(--line); border-radius:11px; padding:10px 12px; font:400 15px "Kanit","Noto Sans Myanmar",sans-serif; background:var(--soft); margin-bottom:12px; outline:none; resize:vertical; }
+  .sheet textarea:focus { border-color:var(--blue); background:#fff; box-shadow:0 0 0 3px rgba(47,102,144,.2); }
+  .sheet .actions { display:flex; gap:8px; } .sheet .actions .btn { flex:1; }
 </style>
 </head>
-<body>
-  <h1>📦 เบิกของ / นับสต็อก<span class="mm">ပစ္စည်းထုတ်ယူ / စာရင်းစစ်</span></h1>
-  <div id="sub">กำลังโหลด…</div>
-  <div class="tabs">
-    <button class="tab on" data-t="use">📤 เบิกใช้<span class="mm">ထုတ်ယူ</span></button>
-    <button class="tab" data-t="waste">🗑️ ของเสีย<span class="mm">ပျက်စီး</span></button>
-    <button class="tab" data-t="count">🔢 นับสต็อก<span class="mm">စာရင်းစစ်</span></button>
+<body data-t="use">
+<header>
+  <div class="wrap">
+    <small class="brand">RYUJIN · PRO ELITE FOOD</small>
+    <h1>เบิกของ / นับสต็อก<span class="mm">ပစ္စည်းထုတ်ယူ / စာရင်းစစ်</span></h1>
+    <div id="sub">กำลังโหลด…</div>
+    <div class="tabs">
+      <button class="tab on" data-t="use">📤 เบิกใช้<span class="mm">ထုတ်ယူ</span></button>
+      <button class="tab" data-t="waste">🗑️ ของเสีย<span class="mm">ပျက်စီး</span></button>
+      <button class="tab" data-t="count">🔢 นับสต็อก<span class="mm">စာရင်းစစ်</span></button>
+    </div>
   </div>
+</header>
+
+<main class="wrap">
   <div id="hint"></div>
-  <input id="q" type="search" placeholder="🔍 ค้นหา เช่น แซลมอน / ข้าว">
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="ค้นหา เช่น แซลมอน / ข้าว">
+  </div>
   <div id="msg"></div>
   <div id="list"></div>
-  <div class="bar"><button class="btn" id="go" disabled>เลือกรายการก่อน</button></div>
+</main>
+<div class="bar"><div class="wrap"><button class="btn" id="go" disabled>เลือกรายการก่อน</button></div></div>
 
-  <div class="sheet" id="sheet"><div class="box">
-    <h3 id="sh-title"></h3>
-    <table id="sh-tbl"></table>
-    <textarea id="note" placeholder="หมายเหตุ (ถ้ามี) เช่น เบิกไปทำอะไร / ทำไมเสีย"></textarea>
-    <div class="actions">
-      <button class="btn alt" id="sh-cancel">แก้ไข<span class="mm">ပြင်ရန်</span></button>
-      <button class="btn" id="sh-ok">ยืนยันส่ง<span class="mm">အတည်ပြု</span></button>
-    </div>
-  </div></div>
+<div class="sheet" id="sheet"><div class="box">
+  <h3 id="sh-title"></h3>
+  <table id="sh-tbl"></table>
+  <textarea id="note" placeholder="หมายเหตุ (ถ้ามี) เช่น เบิกไปทำอะไร / ทำไมเสีย"></textarea>
+  <div class="actions">
+    <button class="btn alt" id="sh-cancel">แก้ไข<span class="mm">ပြင်ရန်</span></button>
+    <button class="btn" id="sh-ok">ยืนยันส่ง<span class="mm">အတည်ပြု</span></button>
+  </div>
+</div></div>
 
 <script>
 const CONFIG = {
@@ -108,7 +149,8 @@ function render() {
   const Q = qty[tab];
   $('list').innerHTML = groups.length ? groups.map(g => {
     const n = g.list.filter(it => Q[it.id] > 0 || (tab === 'count' && Q[it.id] === 0)).length;
-    return '<div class="grp' + (g.star ? ' star' : '') + '"><h2>' + esc(g.title) + (n ? '<small>' + n + ' รายการ</small>' : '') + '</h2>' +
+    const m = String(g.title).match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u), ic = m ? m[1] : '📦', tt = m ? m[2] : g.title;
+    return '<div class="grp' + (g.star ? ' star' : '') + '"><h2><i>' + esc(ic) + '</i><span>' + esc(tt) + '</span>' + (n ? '<small>' + n + ' รายการ</small>' : '') + '</h2>' +
       g.list.map(it => {
         const v = Q[it.id];
         return '<div class="item' + (v != null && v !== '' ? ' has' : '') + '" data-id="' + it.id + '">' +
@@ -146,7 +188,7 @@ $('list').addEventListener('input', e => {
   e.target.closest('.item').classList.toggle('has', s !== ''); updateBar();
 });
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); tab = t.dataset.t; $('msg').innerHTML = ''; render();
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); tab = t.dataset.t; document.body.dataset.t = tab; $('msg').innerHTML = ''; render();
 });
 $('q').oninput = render;
 
