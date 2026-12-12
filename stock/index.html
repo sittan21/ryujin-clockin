@@ -13,6 +13,7 @@
     --acc:var(--navy); --accbg:var(--pale); }
   body[data-t=waste]{ --acc:var(--bad); --accbg:#FDEEEC; }
   body[data-t=count]{ --acc:var(--ok); --accbg:#E8F5EF; }
+  body[data-t=recv]{ --acc:#0E7490; --accbg:#E6F4F7; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:"Kanit","Noto Sans Myanmar",-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding-bottom:110px; }
   .wrap { max-width:600px; margin:0 auto; padding:0 16px; }
@@ -27,7 +28,7 @@
   #sub { font-size:13px; font-weight:300; color:#C9DAEA; min-height:20px; margin-top:6px; }
 
   .tabs { display:flex; gap:4px; background:rgba(255,255,255,.14); border-radius:16px; padding:4px; margin-top:14px; }
-  .tab { flex:1; min-height:56px; border:0; border-radius:12px; background:transparent; color:#fff; font-size:14.5px; font-weight:500; padding:6px 2px; cursor:pointer; line-height:1.25; }
+  .tab { flex:1; min-width:0; min-height:56px; border:0; border-radius:12px; background:transparent; color:#fff; font-size:13.5px; font-weight:500; padding:6px 2px; cursor:pointer; line-height:1.25; }
   .tab .mm { font-size:10.5px; }
   .tab.on { background:#fff; color:var(--acc); font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.12); }
 
@@ -74,11 +75,23 @@
   .seg button small { display:block; font-size:11px; font-weight:300; }
   .seg button.on { background:var(--acc); color:#fff; font-weight:600; }
   .more { display:block; width:100%; min-height:50px; margin-top:14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; font-size:14.5px; font-weight:500; color:var(--navy); cursor:pointer; }
+  details.xbox { background:#fff; border:1.5px dashed var(--acc); border-radius:14px; padding:0 14px; }
+  details.xbox summary { list-style:none; min-height:52px; display:flex; align-items:center; gap:10px; font-size:15px; font-weight:600; color:var(--acc); cursor:pointer; }
+  details.xbox summary::-webkit-details-marker { display:none; }
+  details.xbox summary small { font-weight:300; color:var(--mute); font-size:12px; }
+  .xrow { display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid #EEF2F6; font-size:14px; }
+  .xrow span { flex:1; min-width:0; } .xrow b { color:var(--acc); font-weight:600; white-space:nowrap; }
+  .xrow button { width:34px; height:34px; border:1px solid var(--line); border-radius:10px; background:var(--soft); color:var(--bad); font-size:16px; cursor:pointer; }
+  .xform { display:grid; grid-template-columns:1fr 70px 70px; gap:6px; padding:10px 0 14px; border-top:1px solid #EEF2F6; }
+  .xform input { min-width:0; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; font:400 15px "Kanit","Noto Sans Myanmar",sans-serif; background:var(--soft); outline:none; }
+  .xform input:focus { border-color:var(--blue); background:#fff; }
+  .xform button { grid-column:1 / -1; min-height:44px; border:0; border-radius:10px; background:var(--acc); color:#fff; font:600 15px "Kanit",sans-serif; cursor:pointer; }
+  .sheet input.amt { width:92px; min-height:38px; padding:6px 8px; border:1px solid var(--line); border-radius:9px; font:500 15px "Kanit",sans-serif; text-align:right; background:var(--soft); }
   .empty { text-align:center; color:var(--mute); padding:28px 16px; font-size:14px; font-weight:300; }
 
   .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.97); border-top:1px solid var(--line); padding:10px 0 calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(23,59,99,.08); }
   .btn { width:100%; min-height:50px; border:0; border-radius:13px; padding:10px 12px; font:600 16px "Kanit","Noto Sans Myanmar",sans-serif; background:var(--navy); color:#fff; cursor:pointer; }
-  .btn.waste { background:var(--bad); } .btn.count { background:var(--ok); }
+  .btn.waste { background:var(--bad); } .btn.count { background:var(--ok); } .btn.recv { background:#0E7490; }
   .btn:disabled { background:var(--line); color:#52627A; cursor:default; }
   .btn.alt { background:#fff; color:var(--navy); border:1.5px solid var(--line); }
   .btn .mm { font-size:11px; }
@@ -105,6 +118,7 @@
       <button class="tab on" data-t="use">📤 เบิกใช้<span class="mm">ထုတ်ယူ</span></button>
       <button class="tab" data-t="waste">🗑️ ของเสีย<span class="mm">ပျက်စီး</span></button>
       <button class="tab" data-t="count">🔢 นับสต็อก<span class="mm">စာရင်းစစ်</span></button>
+      <button class="tab" data-t="recv">📥 รับของ<span class="mm">လက်ခံ</span></button>
     </div>
   </div>
 </header>
@@ -143,13 +157,14 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const TYPES = {
   use:   { label: 'เบิกใช้', btn: '', hint: '📤 <b>เบิกของไปใช้</b> — กด + หรือพิมพ์จำนวน · แซลมอนพิมพ์น้ำหนักที่ชั่ง (กก.)' },
   waste: { label: 'ของเสีย/ทิ้ง', btn: 'waste', hint: '🗑️ <b>ของเสีย/หมดอายุ/ตกพื้น</b> — ใส่จำนวนที่ทิ้ง + เขียนเหตุผลตอนยืนยัน' },
-  count: { label: 'นับสต็อก', btn: 'count', hint: '' }
+  count: { label: 'นับสต็อก', btn: 'count', hint: '' },
+  recv:  { label: 'รับของเบ็ดเตล็ด', btn: 'recv', hint: '📥 <b>รับของเบ็ดเตล็ด</b> — ของที่ซื้อเองนอกบิลซัพ (ตลาด/ร้านค้า) · ใส่ราคาที่จ่ายตอนยืนยัน · <b>บิลซัพ (แม็คโคร/GO/ซีฟู้ด) ระบบรับเข้าเองจากบิล ไม่ต้องกรอก</b>' }
 };
 const COUNT_HINT = {
   daily: '📅 <b>นับประจำวัน (ตอนปิดร้าน)</b> — ชั่ง/นับของที่เหลือจริง แล้วพิมพ์ตัวเลข',
   weekly: '🗓️ <b>นับประจำสัปดาห์</b> — นับของจริงในตู้แช่/ชั้นของ · ไม่ต้องครบในครั้งเดียว รายการที่ไม่ใส่ = ไม่ได้นับ'
 };
-let tab = 'use', items = [], qty = { use: {}, waste: {}, count: {} }, userId = '', me = {}, showAll = false, cmode = 'daily';
+let extras = [], tab = 'use', items = [], qty = { use: {}, waste: {}, count: {}, recv: {} }, userId = '', me = {}, showAll = false, cmode = 'daily';
 
 function step(u) { return (u === 'กก.') ? 0.5 : 1; }
 function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
@@ -167,7 +182,13 @@ function render() {
     const nm = me.last.items.map(x => { const it = items.find(i => i.id === x.id); return it ? it.name + ' ' + fmt(x.qty) + ' ' + it.unit : ''; }).filter(Boolean);
     if (nm.length) tools = '<button class="repeat" id="repeat"><i>↺</i><span><b>เบิกเหมือนครั้งก่อน (' + nm.length + ' รายการ)</b><small>' + esc(ago(me.last.when)) + ' · ' + esc(nm.join(', ')) + '</small></span></button>';
   }
-  $('tools').innerHTML = tools;
+  else if (tab === 'recv') {
+    tools = '<details class="xbox"' + (extras.length ? ' open' : '') + '><summary>＋ ของที่ไม่มีในลิสต์ <small>' + (extras.length ? extras.length + ' รายการ' : 'พิมพ์ชื่อเอง') + '</small></summary>' +
+      extras.map((x, i) => '<div class="xrow"><span>' + esc(x.name) + '</span><b>' + fmt(x.qty) + ' ' + esc(x.unit) + '</b><button data-xdel="' + i + '">✕</button></div>').join('') +
+      '<div class="xform"><input id="xn" placeholder="ชื่อของ เช่น มะม่วง"><input id="xq" inputmode="decimal" placeholder="จำนวน"><input id="xu" placeholder="หน่วย"><button id="xadd">เพิ่มรายการ</button></div></details>';
+  }
+  const tkey = tab + '|' + cmode + '|' + JSON.stringify(extras) + '|' + (me.last ? me.last.when : '');
+  if ($('tools').dataset.k !== tkey) { $('tools').innerHTML = tools; $('tools').dataset.k = tkey; }
   const q = $('q').value.trim().toLowerCase();
   const Q0 = qty[tab];
   let groups = [], rest = 0;
@@ -204,7 +225,7 @@ function picked() {
   return items.filter(it => Q[it.id] != null && Q[it.id] !== '' && (Q[it.id] > 0 || tab === 'count')).map(it => ({ it, v: Q[it.id] }));
 }
 function updateBar() {
-  const n = picked().length, b = $('go');
+  const n = picked().length + (tab === 'recv' ? extras.length : 0), b = $('go');
   b.className = 'btn ' + TYPES[tab].btn;
   b.disabled = !n;
   b.textContent = n ? ('ตรวจรายการ' + TYPES[tab].label + ' (' + n + ')') : 'เลือกรายการก่อน';
@@ -228,7 +249,13 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
 });
 $('q').oninput = render;
 document.addEventListener('click', e => {
-  const t = e.target.closest('#more, #repeat, [data-cm]'); if (!t) return;
+  const t = e.target.closest('#more, #repeat, [data-cm], #xadd, [data-xdel]'); if (!t) return;
+  if (t.id === 'xadd') {
+    const n = $('xn').value.trim(), q = Number($('xq').value.replace(',', '.')), u = $('xu').value.trim();
+    if (!n) { $('xn').focus(); return; } if (!(q > 0)) { $('xq').focus(); return; }
+    extras.push({ name: n, qty: Math.round(q * 100) / 100, unit: u }); render(); return;
+  }
+  if (t.dataset.xdel != null) { extras.splice(Number(t.dataset.xdel), 1); render(); return; }
   if (t.id === 'more') { showAll = !showAll; render(); }
   else if (t.id === 'repeat') {
     qty.use = {}; for (const x of me.last.items) if (items.find(i => i.id === x.id)) qty.use[x.id] = x.qty;
@@ -237,9 +264,12 @@ document.addEventListener('click', e => {
 });
 
 $('go').onclick = () => {
-  const p = picked();
-  $('sh-title').innerHTML = 'ยืนยัน' + TYPES[tab].label + ' ' + p.length + ' รายการ' + (me.branch ? ' — ' + esc(me.branch) : '');
-  $('sh-tbl').innerHTML = p.map(x => '<tr><td>' + esc(x.it.name) + '</td><td>' + fmt(x.v) + ' ' + esc(x.it.unit) + '</td></tr>').join('');
+  const p = picked(), R = tab === 'recv', ex = R ? extras : [];
+  const amt = k => R ? '<td><input class="amt" data-k="' + k + '" inputmode="decimal" placeholder="฿ ถ้ามี"></td>' : '';
+  $('sh-title').innerHTML = 'ยืนยัน' + TYPES[tab].label + ' ' + (p.length + ex.length) + ' รายการ' + (me.branch ? ' — ' + esc(me.branch) : '');
+  $('sh-tbl').innerHTML = (R ? '<tr><td></td><td></td><td style="font-size:12px;color:var(--mute);font-weight:400">ราคาที่จ่าย</td></tr>' : '') +
+    p.map(x => '<tr><td>' + esc(x.it.name) + '</td><td>' + fmt(x.v) + ' ' + esc(x.it.unit) + '</td>' + amt(x.it.id) + '</tr>').join('') +
+    ex.map((x, i) => '<tr><td>🆕 ' + esc(x.name) + '</td><td>' + fmt(x.qty) + ' ' + esc(x.unit) + '</td>' + amt('x' + i) + '</tr>').join('');
   $('sh-ok').className = 'btn ' + TYPES[tab].btn;
   $('note').placeholder = tab === 'waste' ? 'เหตุผลที่เสีย/ทิ้ง (จำเป็น)' : 'หมายเหตุ (ถ้ามี)';
   $('sheet').classList.add('on');
@@ -248,18 +278,20 @@ $('sh-cancel').onclick = () => $('sheet').classList.remove('on');
 $('sh-ok').onclick = async () => {
   const note = $('note').value.trim();
   if (tab === 'waste' && !note) { $('note').focus(); $('note').style.borderColor = '#c0392b'; return; }
-  const body = { userId, type: tab, note, items: picked().map(x => ({ id: x.it.id, qty: x.v })) };
+  const A = {}; document.querySelectorAll('#sh-tbl input.amt').forEach(i => { const v = Number(i.value.replace(',', '.')); if (v > 0) A[i.dataset.k] = v; });
+  const body = { userId, type: tab, note, items: picked().map(x => tab === 'recv' && A[x.it.id] ? { id: x.it.id, qty: x.v, amount: A[x.it.id] } : { id: x.it.id, qty: x.v }) };
+  if (tab === 'recv') body.extra = extras.map((x, i) => Object.assign({}, x, A['x' + i] ? { amount: A['x' + i] } : {}));
   $('sh-ok').disabled = true; $('sh-ok').textContent = 'กำลังส่ง…';
   try {
     let r;
-    if (DEMO) { await new Promise(s => setTimeout(s, 600)); r = { ok: true, message: '(ตัวอย่าง) บันทึก' + TYPES[tab].label + ' ' + body.items.length + ' รายการแล้ว' }; }
+    if (DEMO) { await new Promise(s => setTimeout(s, 600)); r = { ok: true, message: '(ตัวอย่าง) บันทึก' + TYPES[tab].label + ' ' + (body.items.length + (body.extra || []).length) + ' รายการแล้ว' }; }
     else {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30000);
       r = await (await fetch(CONFIG.SAVE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal })).json();
       clearTimeout(to);
     }
     $('sheet').classList.remove('on');
-    if (r.ok) { if (tab === 'use') me.last = { when: new Date().toISOString(), items: body.items }; showAll = false; qty[tab] = {}; $('note').value = ''; $('msg').innerHTML = '<span class="ok">✅ ' + esc(r.message || 'บันทึกแล้ว') + '</span>'; render(); window.scrollTo(0, 0); }
+    if (r.ok) { if (tab === 'use') me.last = { when: new Date().toISOString(), items: body.items }; showAll = false; if (tab === 'recv') extras = []; qty[tab] = {}; $('note').value = ''; $('msg').innerHTML = '<span class="ok">✅ ' + esc(r.message || 'บันทึกแล้ว') + '</span>'; render(); window.scrollTo(0, 0); }
     else $('msg').innerHTML = '<span class="bad">❌ ' + esc(r.message || 'บันทึกไม่สำเร็จ') + '</span>';
   } catch (err) {
     $('sheet').classList.remove('on'); $('msg').innerHTML = '<span class="bad">❌ ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (เน็ต?)</span>';
