@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>เบิกของ / นับสต็อก — Ryujin</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0 auto; font-family: -apple-system, "Segoe UI", "Sarabun", sans-serif;
+    background: #f2f3f5; color: #1a1a1a; padding: 12px 12px 96px; max-width: 520px; }
+  h1 { font-size: 20px; text-align: center; margin: 6px 0 2px; }
+  #sub { text-align: center; font-size: 13px; color: #666; margin-bottom: 10px; min-height: 18px; }
+  .mm { display: block; font-family: "Noto Sans Myanmar", sans-serif; font-weight: 500; font-size: 11px; opacity: .8; margin-top: 1px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab { flex: 1; border: 2px solid transparent; border-radius: 12px; padding: 8px 4px; background: #fff; font: inherit;
+    font-size: 14px; font-weight: 700; color: #555; text-align: center; }
+  .tab[data-t="use"].on { border-color: #e67e22; color: #e67e22; background: #fff6ec; }
+  .tab[data-t="waste"].on { border-color: #c0392b; color: #c0392b; background: #fdeeed; }
+  .tab[data-t="count"].on { border-color: #2c7be5; color: #2c7be5; background: #eef4fd; }
+  #hint { font-size: 12.5px; color: #555; background: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.45; }
+  #q { width: 100%; border: 1px solid #ddd; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; margin-bottom: 10px; background: #fff; }
+  .grp { background: #fff; border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+  .grp > h2 { font-size: 15px; margin: 0; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .grp > h2 small { font-weight: 600; color: #e67e22; font-size: 12px; }
+  .grp.star > h2 { background: #fff8e1; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 14px; border-top: 1px solid #f0f0f0; }
+  .item.has { background: #fffdf5; }
+  .nm { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+  .nm small { display: block; font-weight: 400; color: #999; font-size: 11.5px; }
+  .qty { display: flex; align-items: center; gap: 4px; }
+  .qty button { width: 34px; height: 34px; border-radius: 10px; border: none; background: #eef0f3; font-size: 20px; font-weight: 700; color: #333; }
+  .qty input { width: 58px; height: 34px; text-align: center; border: 1px solid #ddd; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 700; }
+  .qty .u { width: 38px; font-size: 12px; color: #777; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(242,243,245,.96);
+    box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
+  .bar .btn { display: block; max-width: 496px; margin: 0 auto; width: 100%; }
+  .btn { border: none; border-radius: 14px; padding: 13px; font-size: 16px; font-weight: 700; font-family: inherit; color: #fff; background: #e67e22; }
+  .btn:disabled { background: #bbb; }
+  .btn.waste { background: #c0392b; } .btn.count { background: #2c7be5; }
+  .btn.alt { background: #fff; color: #333; border: 1px solid #ccc; }
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; z-index: 9; }
+  .sheet.on { display: flex; }
+  .sheet .box { background: #fff; width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 85vh; overflow: auto; }
+  .sheet h3 { margin: 0 0 10px; font-size: 17px; }
+  .sheet table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 10px; }
+  .sheet td { padding: 7px 4px; border-top: 1px solid #eee; } .sheet td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+  .sheet textarea { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; min-height: 52px; margin-bottom: 10px; }
+  .sheet .actions { display: flex; gap: 8px; } .sheet .actions .btn { flex: 1; }
+  #msg { text-align: center; font-size: 15px; font-weight: 600; margin: 16px 0; line-height: 1.5; }
+  .ok { color: #1e8e4a; } .bad { color: #c0392b; }
+  .empty { text-align: center; color: #999; padding: 16px; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>📦 เบิกของ / นับสต็อก<span class="mm">ပစ္စည်းထုတ်ယူ / စာရင်းစစ်</span></h1>
+  <div id="sub">กำลังโหลด…</div>
+  <div class="tabs">
+    <button class="tab on" data-t="use">📤 เบิกใช้<span class="mm">ထုတ်ယူ</span></button>
+    <button class="tab" data-t="waste">🗑️ ของเสีย<span class="mm">ပျက်စီး</span></button>
+    <button class="tab" data-t="count">🔢 นับสต็อก<span class="mm">စာရင်းစစ်</span></button>
+  </div>
+  <div id="hint"></div>
+  <input id="q" type="search" placeholder="🔍 ค้นหา เช่น แซลมอน / ข้าว">
+  <div id="msg"></div>
+  <div id="list"></div>
+  <div class="bar"><button class="btn" id="go" disabled>เลือกรายการก่อน</button></div>
+
+  <div class="sheet" id="sheet"><div class="box">
+    <h3 id="sh-title"></h3>
+    <table id="sh-tbl"></table>
+    <textarea id="note" placeholder="หมายเหตุ (ถ้ามี) เช่น เบิกไปทำอะไร / ทำไมเสีย"></textarea>
+    <div class="actions">
+      <button class="btn alt" id="sh-cancel">แก้ไข<span class="mm">ပြင်ရန်</span></button>
+      <button class="btn" id="sh-ok">ยืนยันส่ง<span class="mm">အတည်ပြု</span></button>
+    </div>
+  </div></div>
+
+<script>
+const CONFIG = {
+  LIFF_ID: "2010363505-SKKkDoTf",          /* ใช้ LIFF ลงเวลา + path /stock/ (แบบเดียวกับ /check/) */
+  ITEMS_URL: "https://sittan.app.n8n.cloud/webhook/stock-items",
+  SAVE_URL: "https://sittan.app.n8n.cloud/webhook/stock-move"
+};
+const DEMO = /[?&]demo=1/.test(location.search);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES = {
+  use:   { label: 'เบิกใช้', btn: '', hint: '📤 <b>เบิกของออกจากสต็อกไปใช้</b> — ใส่จำนวนที่หยิบออกจริง (แซลมอนชั่งเป็น กก.) · บันทึกทุกครั้งที่เบิก' },
+  waste: { label: 'ของเสีย/ทิ้ง', btn: 'waste', hint: '🗑️ <b>ของเสีย/หมดอายุ/ตกพื้น</b> — ใส่จำนวนที่ทิ้ง + เขียนเหตุผลในหมายเหตุ' },
+  count: { label: 'นับสต็อก', btn: 'count', hint: '🔢 <b>นับของที่เหลือจริงในร้าน</b> — นับเฉพาะรายการที่นับได้ ไม่ต้องครบทุกตัว · รายการที่ไม่ใส่ = ไม่ได้นับ' }
+};
+let tab = 'use', items = [], qty = { use: {}, waste: {}, count: {} }, userId = '', me = {};
+
+function step(u) { return (u === 'กก.') ? 0.1 : 1; }
+function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+
+function render() {
+  $('hint').innerHTML = TYPES[tab].hint;
+  const q = $('q').value.trim().toLowerCase();
+  const show = items.filter(it => !q || (it.name + ' ' + (it.alias || '')).toLowerCase().includes(q));
+  const groups = [];
+  if (!q) { const st = show.filter(it => it.star); if (st.length) groups.push({ title: '⭐ ของแพง / จับตา', star: true, list: st }); }
+  const byLoc = {};
+  for (const it of show) { if (!q && it.star) continue; (byLoc[it.loc] = byLoc[it.loc] || []).push(it); }
+  for (const k of Object.keys(byLoc)) groups.push({ title: k, list: byLoc[k] });
+  const Q = qty[tab];
+  $('list').innerHTML = groups.length ? groups.map(g => {
+    const n = g.list.filter(it => Q[it.id] > 0 || (tab === 'count' && Q[it.id] === 0)).length;
+    return '<div class="grp' + (g.star ? ' star' : '') + '"><h2>' + esc(g.title) + (n ? '<small>' + n + ' รายการ</small>' : '') + '</h2>' +
+      g.list.map(it => {
+        const v = Q[it.id];
+        return '<div class="item' + (v != null && v !== '' ? ' has' : '') + '" data-id="' + it.id + '">' +
+          '<div class="nm">' + esc(it.name) + (it.size ? '<small>' + esc(it.size) + '</small>' : '') + '</div>' +
+          '<div class="qty"><button data-d="-1">−</button>' +
+          '<input inputmode="decimal" value="' + (v == null ? '' : fmt(v)) + '" placeholder="0">' +
+          '<button data-d="1">+</button><span class="u">' + esc(it.unit) + '</span></div></div>';
+      }).join('') + '</div>';
+  }).join('') : '<div class="empty">ไม่พบรายการ</div>';
+  updateBar();
+}
+
+function picked() {
+  const Q = qty[tab];
+  return items.filter(it => Q[it.id] != null && Q[it.id] !== '' && (Q[it.id] > 0 || tab === 'count')).map(it => ({ it, v: Q[it.id] }));
+}
+function updateBar() {
+  const n = picked().length, b = $('go');
+  b.className = 'btn ' + TYPES[tab].btn;
+  b.disabled = !n;
+  b.textContent = n ? ('ตรวจรายการ' + TYPES[tab].label + ' (' + n + ')') : 'เลือกรายการก่อน';
+}
+
+$('list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-d]'); if (!btn) return;
+  const row = btn.closest('.item'), id = row.dataset.id, it = items.find(x => x.id === id);
+  const cur = Number(qty[tab][id] || 0), nv = Math.max(0, cur + Number(btn.dataset.d) * step(it.unit));
+  qty[tab][id] = Math.round(nv * 100) / 100;
+  row.querySelector('input').value = fmt(qty[tab][id]); row.classList.add('has'); updateBar();
+});
+$('list').addEventListener('input', e => {
+  if (e.target.tagName !== 'INPUT') return;
+  const id = e.target.closest('.item').dataset.id, s = e.target.value.replace(',', '.').trim();
+  if (s === '') delete qty[tab][id]; else { const n = Number(s); if (!isNaN(n) && n >= 0) qty[tab][id] = n; }
+  e.target.closest('.item').classList.toggle('has', s !== ''); updateBar();
+});
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); tab = t.dataset.t; $('msg').innerHTML = ''; render();
+});
+$('q').oninput = render;
+
+$('go').onclick = () => {
+  const p = picked();
+  $('sh-title').innerHTML = 'ยืนยัน' + TYPES[tab].label + ' ' + p.length + ' รายการ' + (me.branch ? ' — ' + esc(me.branch) : '');
+  $('sh-tbl').innerHTML = p.map(x => '<tr><td>' + esc(x.it.name) + '</td><td>' + fmt(x.v) + ' ' + esc(x.it.unit) + '</td></tr>').join('');
+  $('sh-ok').className = 'btn ' + TYPES[tab].btn;
+  $('note').placeholder = tab === 'waste' ? 'เหตุผลที่เสีย/ทิ้ง (จำเป็น)' : 'หมายเหตุ (ถ้ามี)';
+  $('sheet').classList.add('on');
+};
+$('sh-cancel').onclick = () => $('sheet').classList.remove('on');
+$('sh-ok').onclick = async () => {
+  const note = $('note').value.trim();
+  if (tab === 'waste' && !note) { $('note').focus(); $('note').style.borderColor = '#c0392b'; return; }
+  const body = { userId, type: tab, note, items: picked().map(x => ({ id: x.it.id, qty: x.v })) };
+  $('sh-ok').disabled = true; $('sh-ok').textContent = 'กำลังส่ง…';
+  try {
+    let r;
+    if (DEMO) { await new Promise(s => setTimeout(s, 600)); r = { ok: true, message: '(ตัวอย่าง) บันทึก' + TYPES[tab].label + ' ' + body.items.length + ' รายการแล้ว' }; }
+    else {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30000);
+      r = await (await fetch(CONFIG.SAVE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal })).json();
+      clearTimeout(to);
+    }
+    $('sheet').classList.remove('on');
+    if (r.ok) { qty[tab] = {}; $('note').value = ''; $('msg').innerHTML = '<span class="ok">✅ ' + esc(r.message || 'บันทึกแล้ว') + '</span>'; render(); window.scrollTo(0, 0); }
+    else $('msg').innerHTML = '<span class="bad">❌ ' + esc(r.message || 'บันทึกไม่สำเร็จ') + '</span>';
+  } catch (err) {
+    $('sheet').classList.remove('on'); $('msg').innerHTML = '<span class="bad">❌ ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (เน็ต?)</span>';
+  }
+  $('sh-ok').disabled = false; $('sh-ok').innerHTML = 'ยืนยันส่ง<span class="mm">အတည်ပြု</span>';
+};
+
+async function load() {
+  try {
+    if (DEMO) { const r = await (await fetch('demo-items.json')).json(); items = r.items; me = { name: 'มิ้น', branch: 'ริวจิน อุดร' }; }
+    else {
+      await liff.init({ liffId: CONFIG.LIFF_ID });
+      if (!liff.isLoggedIn()) { liff.login(); return; }
+      try { userId = (await liff.getProfile()).userId; } catch (e) {}
+      if (!userId) { const c = liff.getContext(); userId = (c && c.userId) || ''; }
+      if (!userId) { const t = liff.getDecodedIDToken(); userId = (t && t.sub) || ''; }
+      const r = await (await fetch(CONFIG.ITEMS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) })).json();
+      if (!r.ok) { $('sub').textContent = ''; $('msg').innerHTML = '<span class="bad">' + esc(r.message || 'โหลดไม่สำเร็จ') + '</span>'; return; }
+      items = r.items; me = r.me || {};
+    }
+    $('sub').textContent = (me.name ? me.name + ' · ' : '') + (me.branch || '');
+    render();
+  } catch (e) { $('sub').textContent = ''; $('msg').innerHTML = '<span class="bad">โหลดไม่สำเร็จ — ปิดแล้วเปิดใหม่</span>'; }
+}
+load();
+</script>
+</body>
+</html>
